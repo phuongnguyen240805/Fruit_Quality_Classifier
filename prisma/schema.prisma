@@ -34,3 +34,20 @@ model User {
   posts   Post[]
   profile Profile?
 }
+
+model ScanHistory {
+  id                Int      @id @default(autoincrement())
+  createdAt         DateTime @default(now()) @db.Timestamp(6)
+  fruitType         String   @db.VarChar(50)
+  fruitConfidence   Float
+  qualityStatus     String   @db.VarChar(50)
+  qualityConfidence Float
+  originalImage     String?  @db.LongText   // Lưu base64 ảnh gốc
+  heatmapImage      String?  @db.LongText   // Lưu base64 Grad-CAM heatmap
+  advice            String?  @db.Text       // Lời khuyên nông nghiệp (nếu có)
+  province          String?  @db.VarChar(100)
+  season            String?  @db.VarChar(50)
+  weather           String?  @db.VarChar(50)
+  temperature       Float?
+  humidity          Float?
+}

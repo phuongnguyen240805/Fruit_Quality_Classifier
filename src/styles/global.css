@@ -1,21 +1,116 @@
 @tailwind base;
-
-a {
-  @apply text-blue-700;
-}
-
-a:hover {
-  @apply border-b-2 border-blue-700;
-}
-
 @tailwind components;
-
 @tailwind utilities;
 
-.content p {
-  @apply my-6;
+/* ─── Global Font ─────────────────────────────── */
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --lab-blue: #0D6EFD;
+  --lab-blue-light: #EBF3FF;
+  --lab-green: #10B981;
+  --lab-red: #EF4444;
+  --lab-surface: #FFFFFF;
+  --lab-bg: #F4F6F9;
+  --lab-border: #E2E8F0;
+  --lab-text: #1E293B;
+  --lab-muted: #64748B;
 }
 
-.content ul {
-  @apply my-6;
+html {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
+
+body {
+  background-color: var(--lab-bg);
+  color: var(--lab-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono {
+  font-family: var(--font-mono) !important;
+}
+
+/* ─── Keyframe Animations ────────────────────── */
+@keyframes scan-line {
+  0%   { top: 0%; opacity: 1; }
+  48%  { opacity: 0.8; }
+  50%  { top: 100%; }
+  52%  { opacity: 0.8; }
+  100% { top: 0%; opacity: 1; }
+}
+
+@keyframes pulse-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13,110,253,0.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(13,110,253,0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes grid-pulse {
+  0%, 100% { opacity: 0.12; }
+  50%       { opacity: 0.28; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Utility Classes ───────────────────────── */
+.animate-scan-line    { animation: scan-line 2.8s ease-in-out infinite; }
+.animate-pulse-ring   { animation: pulse-ring 2s infinite; }
+.animate-fade-in-up   { animation: fade-in-up 0.4s ease-out forwards; }
+.animate-slide-in-right { animation: slide-in-right 0.35s ease-out forwards; }
+.animate-grid-pulse   { animation: grid-pulse 4s ease-in-out infinite; }
+.animate-spin-slow    { animation: spin-slow 8s linear infinite; }
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ─── Scrollbar ─────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+/* ─── Shared Card ───────────────────────────── */
+.lab-card {
+  background: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.lab-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--lab-border);
+}
+
+/* ─── Status Badges ─────────────────────────── */
+.badge-fresh  { @apply text-emerald-700 bg-emerald-50 border border-emerald-200; }
+.badge-rotten { @apply text-rose-700 bg-rose-50 border border-rose-200; }
+.badge-auto   { @apply text-blue-700 bg-blue-50 border border-blue-200; }
+

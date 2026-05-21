@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+.git/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+*.mp4
+*.png
+*.jpg
+*.jpeg
