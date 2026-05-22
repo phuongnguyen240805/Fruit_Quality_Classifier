@@ -112,12 +112,9 @@ Trong ngày hôm nay, hệ thống AgriScan AI đã kiểm định **${stats.tot
 
 ${stats.rottenPct >= 50 ? '⚠️ Tỉ lệ hư hỏng vượt ngưỡng nghiêm trọng (>50%). Cần hành động khẩn cấp ngay hôm nay để ngăn chặn thiệt hại kinh tế lớn.' : stats.rottenPct >= 25 ? '⚠️ Tỉ lệ hư hỏng ở mức đáng lo ngại (25-50%). Cần tăng cường kiểm tra và điều chỉnh quy trình bảo quản.' : '✅ Tỉ lệ hư hỏng ở mức kiểm soát được. Tiếp tục duy trì quy trình hiện tại và theo dõi chặt chẽ.'}
 
----
-
 ### 2. 🔬 Phân Tích Nguyên Nhân Gây Hư Hại
 
 ${tempWarning}
-
 ${humidWarning}
 
 **Nguyên nhân theo loại nông sản phổ biến:**
@@ -129,8 +126,6 @@ ${topCrop === 'Xoài' ? '- Xoài bị bệnh thán thư (*Colletotrichum gloeosp
 ${topCrop === 'Cà chua' ? '- Cà chua nhạy cảm với vết thương cơ học và nhanh chín, hỏng khi nhiệt độ bảo quản > 25°C.' : ''}
 - Nguyên nhân phổ biến khác: thu hoạch không đúng độ chín, vận chuyển gây dập, kho bảo quản không đảm bảo nhiệt độ và độ ẩm chuẩn.
 
----
-
 ### 3. 🛡️ Khuyến Nghị Hành Động Ngay Lập Tức (Tuần này)
 
 1. **Phân loại và cách ly ngay**: Đưa toàn bộ lô hàng hư hỏng ra khỏi khu vực bảo quản để tránh lây lan sang các mẫu tươi còn lại.
@@ -139,17 +134,11 @@ ${topCrop === 'Cà chua' ? '- Cà chua nhạy cảm với vết thương cơ h�
 4. **Tăng tần suất kiểm định AI**: Thực hiện quét CNN tối thiểu 2 lần/ngày (sáng và chiều) thay vì 1 lần để phát hiện sớm hư hỏng.
 5. **Xử lý bề mặt nông sản**: Áp dụng dung dịch natri bicarbonate 1% hoặc nước ozone để làm sạch bề mặt quả trước khi nhập kho.
 
----
-
 ### 4. 📈 Định Hướng Cải Thiện Dài Hạn
 
 1. **Đầu tư kho lạnh thông minh (Cold Chain)**: Lắp đặt hệ thống cảm biến IoT nhiệt độ-độ ẩm tự động kết hợp cảnh báo qua điện thoại khi thông số vượt ngưỡng an toàn, giúp giảm 40-60% tỉ lệ hỏng trong khâu bảo quản.
 2. **Chuẩn hóa quy trình thu hoạch**: Xây dựng SOP (Quy trình chuẩn) thu hoạch đúng độ chín sinh lý, thời điểm thu hoạch tối ưu (sáng sớm), và đóng gói bảo vệ cơ học để giảm tỉ lệ dập nát từ 30% xuống dưới 10%.
 3. **Tích hợp dữ liệu thời tiết thực**: Kết hợp dữ liệu thời tiết theo thời gian thực (API thời tiết) vào hệ thống AgriScan AI để dự báo nguy cơ hư hỏng theo mùa và cảnh báo sớm trước các đợt nóng ẩm bất thường.
-
----
-*Báo cáo được tạo bởi AgriScan AI Heuristics Engine (Phân tích chuyên gia nông nghiệp dựa trên quy tắc).*
-*Để nhận phân tích sâu hơn từ Gemini AI, vui lòng cấu hình biến môi trường \`GEMINI_API_KEY\`.*
   `.trim();
 }
 

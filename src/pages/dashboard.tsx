@@ -325,21 +325,21 @@ export default function DashboardPage() {
                           </svg>
                         </div>
                         <div>
-                          <h2 className="text-[18px] font-bold text-slate-900 tracking-tight">AgriScan AI Advisory</h2>
+                          <h2 className="text-[18px] font-bold text-slate-900 tracking-tight">AI CHUYÊN GIA NÔNG SẢN</h2>
                           <p className="text-[12px] text-slate-500 font-medium">Báo cáo phân tích chuyên sâu cho ngày {selectedDate}</p>
                         </div>
                       </div>
                       
-                      <div className="text-[11px] font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+                      {/* <div className="text-[11px] font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
                         {aiReport && !aiReport.includes('Heuristics') ? 'Powered by Gemini AI' : 'Heuristics Engine'}
-                      </div>
+                      </div> */}
                     </div>
 
                     <div className="min-h-[400px]">
                       {aiLoading ? (
                         <div className="flex flex-col items-center justify-center h-full py-20 text-indigo-500 gap-4">
                           <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                          <p className="text-sm font-semibold animate-pulse text-indigo-600">AI đang phân tích dữ liệu...</p>
+                          <p className="text-sm font-semibold animate-pulse text-indigo-600">Chờ chút, chuyên gia nông sản đang phân tích dữ liệu...</p>
                         </div>
                       ) : aiReport ? (
                         <div className="prose prose-sm max-w-none text-slate-700">

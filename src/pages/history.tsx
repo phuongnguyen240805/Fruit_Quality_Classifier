@@ -131,7 +131,7 @@ export default function HistoryPage() {
         <div className="mb-6 animate-fade-in-up">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Nhật Ký Kiểm Định</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Toàn bộ {total} bản ghi quét được lưu trong hệ thống database MySQL.
+            Toàn bộ {total} bản ghi quét được lưu trong hệ thống.
           </p>
         </div>
 
@@ -582,11 +582,14 @@ export default function HistoryPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="mt-auto py-6 border-t border-slate-200 bg-white">
-        <p className="text-center text-[11px] text-slate-400" style={{ fontFamily: 'var(--font-mono)' }}>
-          © {new Date().getFullYear()} AgriScan AI · System Log Ledger · MySQL Powered
-        </p>
+      {/* --- FOOTER --- */}
+      <footer className="bg-white border-t border-gray-200 py-6 text-center text-[11px] text-gray-400 font-mono">
+        <div>
+          © {new Date().getFullYear()} AgriScan AI Laboratory Project. Designed with stark medical aesthetics.
+        </div>
+        <div className="mt-1 opacity-70">
+          Powered by TensorFlow CNN Classifier & Next.js Full-Stack Bridge + MySQL.
+        </div>
       </footer>
     </div>
   );

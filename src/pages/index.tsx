@@ -350,6 +350,7 @@ export default function Index() {
                   <option value="Lâm Đồng">Lâm Đồng (Đà Lạt)</option>
                   <option value="Bắc Giang">Bắc Giang (Lục Ngạn)</option>
                   <option value="Tiền Giang">Tiền Giang (Mỹ Tho)</option>
+                  <option value="Đà Nẵng">Đà Nẵng</option>
                   <option value="Đắk Lắk">Đắk Lắk (Buôn Ma Thuột)</option>
                   <option value="Đồng Tháp">Đồng Tháp (Sa Đéc)</option>
                   <option value="Bến Tre">Bến Tre</option>
@@ -678,7 +679,7 @@ export default function Index() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                   </span>
-                  <h2 className="text-sm font-bold tracking-wider uppercase text-gray-900">Báo Cáo Kiểm Định Trí Tuệ Nhân Tạo</h2>
+                  <h2 className="text-sm font-bold tracking-wider uppercase text-gray-900">Báo Cáo Kiểm Định AI</h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -845,9 +846,9 @@ export default function Index() {
                 Thiết lập bối cảnh môi trường nông nghiệp ở cột bên trái, tải ảnh lên khay nạp và nhấn nút khởi chạy để AI phân tích chuẩn đoán chất lượng nông sản.
               </p>
               <div className="mt-5 flex space-x-3">
-                <span className="text-[10px] bg-gray-100 px-2 py-1 rounded border font-semibold text-gray-500 uppercase tracking-wider">Không Dùng Webcam</span>
+                {/* <span className="text-[10px] bg-gray-100 px-2 py-1 rounded border font-semibold text-gray-500 uppercase tracking-wider">Không Dùng Webcam</span> */}
                 <span className="text-[10px] bg-gray-100 px-2 py-1 rounded border font-semibold text-gray-500 uppercase tracking-wider">Hỗ Trợ 8 Loại Nông Sản</span>
-                <span className="text-[10px] bg-gray-100 px-2 py-1 rounded border font-semibold text-gray-500 uppercase tracking-wider">Grad-CAM XAI</span>
+                {/* <span className="text-[10px] bg-gray-100 px-2 py-1 rounded border font-semibold text-gray-500 uppercase tracking-wider">Grad-CAM XAI</span> */}
               </div>
             </div>
           )}

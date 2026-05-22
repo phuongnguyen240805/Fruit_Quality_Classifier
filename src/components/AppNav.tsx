@@ -68,10 +68,10 @@ export default function AppNav() {
           <div className="leading-tight">
             <div className="flex items-center gap-2">
               <span className="text-[15px] font-bold text-slate-900 tracking-tight">
-                AgriScan <span className="text-blue-600">AI</span>
+                Fruits Quanlity <span className="text-blue-600">AI</span>
               </span>
               <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded-md">
-                LAB v2.3
+                NextJS 13
               </span>
             </div>
             <span className="text-[11px] text-slate-400 font-medium">CNN Quality Assessment System</span>
