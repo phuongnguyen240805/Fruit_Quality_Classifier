@@ -114,3 +114,9 @@ body {
 .badge-rotten { @apply text-rose-700 bg-rose-50 border border-rose-200; }
 .badge-auto   { @apply text-blue-700 bg-blue-50 border border-blue-200; }
 
+.field { display: block; width: 100%; margin-top: .25rem; border: 1px solid #cbd5e1; border-radius: .375rem; padding: .5rem; background: white; }
+@media print {
+  nav, .no-print { display: none !important; }
+  article { break-inside: avoid; }
+  body { background: white !important; color: black !important; }
+}

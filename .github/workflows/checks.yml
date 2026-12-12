@@ -1,0 +1,38 @@
+name: Application checks
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test_root
+          MYSQL_DATABASE: fruit_quality_test
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping --silent" --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      DATABASE_URL: mysql://root:test_root@127.0.0.1:3306/fruit_quality_test
+      SMOKE_DATABASE_URL: mysql://root:test_root@127.0.0.1:3306/fruit_quality_test
+      CYPRESS_INSTALL_BINARY: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run check-types
+      - run: npm run lint
+      - run: npm test -- --runInBand
+      - run: npm run build
+      - run: node scripts/smoke.cjs

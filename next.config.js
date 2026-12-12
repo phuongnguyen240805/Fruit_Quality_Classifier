@@ -16,7 +16,6 @@
 //   reactStrictMode: true,
 // });
 
-
 // next.config.js
 /* eslint-disable import/no-extraneous-dependencies */
 
@@ -34,7 +33,6 @@ const nextConfig = {
     ],
   },
   // Tắt telemetry để build sạch hơn
-  telemetry: false,
 };
 
 // Bundle analyzer (chỉ enable khi cần)
