@@ -1,11 +1,11 @@
 /* eslint-disable no-nested-ternary -- Compact label rendering for sample review states. */
-import Link from "next/link";
-import { useRouter } from "next/router";
-import type { FormEvent } from "react";
-import { useCallback, useEffect, useState } from "react";
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import type { FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import AppNav from "@/components/AppNav";
-import { FRUIT_LABELS } from "@/lib/domain";
+import AppNav from '@/components/AppNav';
+import { FRUIT_LABELS } from '@/lib/domain';
 
 interface Review {
   id: number;
@@ -61,16 +61,16 @@ interface Stats {
   alert: boolean;
 }
 function fmt(value: string) {
-  return new Date(value).toLocaleString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
+  return new Date(value).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
   });
 }
 function quality(value: string | null | undefined) {
-  return value === "fresh"
-    ? "Tươi"
-    : value === "rotten"
-    ? "Hỏng"
-    : "Chưa xác nhận";
+  return value === 'fresh'
+    ? 'Tươi'
+    : value === 'rotten'
+    ? 'Hỏng'
+    : 'Chưa xác nhận';
 }
 
 function ReviewForm({
@@ -83,21 +83,21 @@ function ReviewForm({
   const latest = scan.reviews[0];
   const [unsuitable, setUnsuitable] = useState(latest?.unsuitable || false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setError("");
+    setError('');
     const form = new FormData(event.currentTarget);
     try {
       await submit(scan.id, {
-        fruitType: form.get("fruitType"),
-        qualityStatus: form.get("qualityStatus"),
+        fruitType: form.get('fruitType'),
+        qualityStatus: form.get('qualityStatus'),
         unsuitable,
-        notes: form.get("notes"),
+        notes: form.get('notes'),
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không lưu được xác nhận");
+      setError(err instanceof Error ? err.message : 'Không lưu được xác nhận');
     } finally {
       setBusy(false);
     }
@@ -109,7 +109,7 @@ function ReviewForm({
           type="checkbox"
           checked={unsuitable}
           onChange={(e) => setUnsuitable(e.target.checked)}
-        />{" "}
+        />{' '}
         Ảnh không phù hợp
       </label>
       <div className="grid gap-3 md:grid-cols-2">
@@ -142,13 +142,13 @@ function ReviewForm({
         </label>
       </div>
       <label className="block">
-        Ghi chú{unsuitable && " (bắt buộc)"}
+        Ghi chú{unsuitable && ' (bắt buộc)'}
         <textarea
           className="field"
           name="notes"
           maxLength={4000}
           required={unsuitable}
-          defaultValue={latest?.notes || ""}
+          defaultValue={latest?.notes || ''}
         />
       </label>
       {error && (
@@ -160,7 +160,7 @@ function ReviewForm({
         disabled={busy}
         className="rounded bg-blue-700 px-4 py-2 text-white"
       >
-        {busy ? "Đang lưu…" : latest ? "Lưu điều chỉnh mới" : "Xác nhận mẫu"}
+        {busy ? 'Đang lưu…' : latest ? 'Lưu điều chỉnh mới' : 'Xác nhận mẫu'}
       </button>
     </form>
   );
@@ -174,31 +174,31 @@ function BatchEdit({
   save: (body: unknown) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setError("");
+    setError('');
     const form = new FormData(event.currentTarget);
     try {
       await save({
-        action: "update",
-        code: form.get("code"),
-        name: form.get("name"),
+        action: 'update',
+        code: form.get('code'),
+        name: form.get('name'),
         fruitType: batch.fruitType,
-        supplier: form.get("supplier"),
-        quantity: Number(form.get("quantity")),
-        unit: form.get("unit"),
+        supplier: form.get('supplier'),
+        quantity: Number(form.get('quantity')),
+        unit: form.get('unit'),
         receivedAt: new Date(
           new Date(batch.receivedAt).getTime() + 7 * 3600_000
         )
           .toISOString()
           .slice(0, 10),
-        notes: form.get("notes"),
-        rottenThreshold: Number(form.get("threshold")),
+        notes: form.get('notes'),
+        rottenThreshold: Number(form.get('threshold')),
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không lưu được lô");
+      setError(err instanceof Error ? err.message : 'Không lưu được lô');
     } finally {
       setBusy(false);
     }
@@ -233,7 +233,7 @@ function BatchEdit({
           <input
             className="field"
             name="supplier"
-            defaultValue={batch.supplier || ""}
+            defaultValue={batch.supplier || ''}
             maxLength={150}
           />
         </label>
@@ -276,7 +276,7 @@ function BatchEdit({
           <textarea
             className="field"
             name="notes"
-            defaultValue={batch.notes || ""}
+            defaultValue={batch.notes || ''}
             maxLength={4000}
           />
         </label>
@@ -289,7 +289,7 @@ function BatchEdit({
           className="self-end rounded bg-blue-700 p-2 text-white"
           disabled={busy}
         >
-          {busy ? "Đang lưu…" : "Lưu thông tin lô"}
+          {busy ? 'Đang lưu…' : 'Lưu thông tin lô'}
         </button>
       </form>
     </details>
@@ -298,12 +298,12 @@ function BatchEdit({
 
 export default function BatchDetail() {
   const router = useRouter();
-  const id = typeof router.query.id === "string" ? router.query.id : "";
+  const id = typeof router.query.id === 'string' ? router.query.id : '';
   const [batch, setBatch] = useState<Batch | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState('all');
   const load = useCallback(async () => {
     if (!id) return;
     const response = await fetch(`/api/batches/${id}`);
@@ -317,8 +317,8 @@ export default function BatchDetail() {
   }, [load]);
   async function review(scanId: number, body: unknown) {
     const response = await fetch(`/api/scans/${scanId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     const result = await response.json();
@@ -328,38 +328,38 @@ export default function BatchDetail() {
   async function complete() {
     if (
       !window.confirm(
-        "Chốt lô? Sau khi chốt không thể thêm, xóa hoặc sửa xác nhận mẫu."
+        'Chốt lô? Sau khi chốt không thể thêm, xóa hoặc sửa xác nhận mẫu.'
       )
     )
       return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
       const response = await fetch(`/api/batches/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "complete" }),
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'complete' }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không chốt được lô");
+      setError(err instanceof Error ? err.message : 'Không chốt được lô');
     } finally {
       setBusy(false);
     }
   }
   async function remove(scanId: number) {
-    if (!window.confirm("Xóa mẫu lỗi hoặc mẫu chưa xác nhận?")) return;
+    if (!window.confirm('Xóa mẫu lỗi hoặc mẫu chưa xác nhận?')) return;
     try {
       const response = await fetch(`/api/history?id=${scanId}`, {
-        method: "DELETE",
+        method: 'DELETE',
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không xóa được mẫu");
+      setError(err instanceof Error ? err.message : 'Không xóa được mẫu');
     }
   }
   return (
@@ -382,20 +382,20 @@ export default function BatchDetail() {
               {batch.code} — {batch.name}
             </h2>
             <p>
-              {FRUIT_LABELS[batch.fruitType]} · Nguồn:{" "}
-              {batch.supplier || "Chưa ghi"} · Số lượng lô: {batch.quantity}{" "}
+              {FRUIT_LABELS[batch.fruitType]} · Nguồn:{' '}
+              {batch.supplier || 'Chưa ghi'} · Số lượng lô: {batch.quantity}{' '}
               {batch.unit}
             </p>
             <p>
-              Ngày nhập: {fmt(batch.receivedAt)} · Phụ trách:{" "}
+              Ngày nhập: {fmt(batch.receivedAt)} · Phụ trách:{' '}
               {batch.owner.name || batch.owner.email}
             </p>
             <p>
-              Trạng thái:{" "}
-              {batch.status === "OPEN"
-                ? "Đang kiểm tra"
+              Trạng thái:{' '}
+              {batch.status === 'OPEN'
+                ? 'Đang kiểm tra'
                 : `Đã hoàn tất ${
-                    batch.completedAt ? fmt(batch.completedAt) : ""
+                    batch.completedAt ? fmt(batch.completedAt) : ''
                   }`}
             </p>
             {batch.notes && (
@@ -408,14 +408,14 @@ export default function BatchDetail() {
             </p>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {[
-                ["Tổng mẫu", stats.total],
-                ["Chờ xác nhận", stats.pendingReview],
-                ["Tươi đã xác nhận", stats.fresh],
-                ["Hỏng đã xác nhận", stats.rotten],
-                ["Không phù hợp", stats.unsuitable],
-                ["Đã điều chỉnh so với AI", stats.corrected],
-                ["Mẫu lỗi", stats.failed],
-                ["Đang xử lý", stats.processing],
+                ['Tổng mẫu', stats.total],
+                ['Chờ xác nhận', stats.pendingReview],
+                ['Tươi đã xác nhận', stats.fresh],
+                ['Hỏng đã xác nhận', stats.rotten],
+                ['Không phù hợp', stats.unsuitable],
+                ['Đã điều chỉnh so với AI', stats.corrected],
+                ['Mẫu lỗi', stats.failed],
+                ['Đang xử lý', stats.processing],
               ].map(([label, value]) => (
                 <div key={label} className="rounded border bg-white p-3">
                   <p>{label}</p>
@@ -424,10 +424,10 @@ export default function BatchDetail() {
               ))}
             </div>
             <p>
-              Tỷ lệ hỏng trong mẫu phù hợp đã xác nhận:{" "}
+              Tỷ lệ hỏng trong mẫu phù hợp đã xác nhận:{' '}
               <strong>
                 {stats.rottenPct === null
-                  ? "Chưa có dữ liệu"
+                  ? 'Chưa có dữ liệu'
                   : `${stats.rottenPct}%`}
               </strong>
             </p>
@@ -437,14 +437,14 @@ export default function BatchDetail() {
                 mẫu và điều kiện của lô.
               </p>
             )}
-            {batch.status === "OPEN" && (
+            {batch.status === 'OPEN' && (
               <BatchEdit
                 key={`${batch.id}-${batch.notes}-${batch.rottenThreshold}`}
                 batch={batch}
                 save={async (body) => {
                   const response = await fetch(`/api/batches/${id}`, {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body),
                   });
                   const result = await response.json();
@@ -454,7 +454,7 @@ export default function BatchDetail() {
               />
             )}
             <div className="no-print flex flex-wrap items-center gap-4">
-              {batch.status === "OPEN" && (
+              {batch.status === 'OPEN' && (
                 <>
                   <Link href={`/?batch=${id}`}>Thêm ảnh vào lô</Link>
                   <button
@@ -475,7 +475,7 @@ export default function BatchDetail() {
               <a href={`/api/batches/${id}?format=csv`}>Tải CSV</a>
               <button
                 onClick={() => {
-                  setFilter("all");
+                  setFilter('all');
                   requestAnimationFrame(() => {
                     Promise.all(
                       Array.from(document.images).map((image) => image.decode())
@@ -483,7 +483,7 @@ export default function BatchDetail() {
                       .then(() => window.print())
                       .catch(() =>
                         setError(
-                          "Chưa tải được đầy đủ ảnh. Hãy tải lại trang trước khi in phiếu."
+                          'Chưa tải được đầy đủ ảnh. Hãy tải lại trang trước khi in phiếu.'
                         )
                       );
                   });
@@ -509,11 +509,11 @@ export default function BatchDetail() {
             {batch.scans
               .filter(
                 (scan) =>
-                  filter === "all" ||
-                  (filter === "pending"
-                    ? scan.processStatus === "COMPLETED" && !scan.reviews.length
-                    : filter === "failed"
-                    ? scan.processStatus === "FAILED"
+                  filter === 'all' ||
+                  (filter === 'pending'
+                    ? scan.processStatus === 'COMPLETED' && !scan.reviews.length
+                    : filter === 'failed'
+                    ? scan.processStatus === 'FAILED'
                     : !scan.reviews[0]?.unsuitable &&
                       scan.reviews[0]?.qualityStatus === filter)
               )
@@ -526,19 +526,19 @@ export default function BatchDetail() {
                     Mẫu #{scan.id} · {fmt(scan.createdAt)}
                   </h3>
                   <p>
-                    Trạng thái xử lý:{" "}
-                    {scan.processStatus === "COMPLETED"
-                      ? "Hoàn thành"
-                      : scan.processStatus === "FAILED"
-                      ? "Lỗi"
-                      : "Đang xử lý"}
+                    Trạng thái xử lý:{' '}
+                    {scan.processStatus === 'COMPLETED'
+                      ? 'Hoàn thành'
+                      : scan.processStatus === 'FAILED'
+                      ? 'Lỗi'
+                      : 'Đang xử lý'}
                   </p>
-                  {scan.processStatus === "COMPLETED" && (
+                  {scan.processStatus === 'COMPLETED' && (
                     <>
                       <p>
-                        Dự đoán AI:{" "}
+                        Dự đoán AI:{' '}
                         {FRUIT_LABELS[scan.fruitType] || scan.fruitType} (
-                        {scan.fruitConfidence.toFixed(1)}%) ·{" "}
+                        {scan.fruitConfidence.toFixed(1)}%) ·{' '}
                         {quality(scan.qualityStatus)} (
                         {scan.qualityConfidence.toFixed(1)}%)
                       </p>
@@ -564,22 +564,22 @@ export default function BatchDetail() {
                         )}
                       </div>
                       <p className="text-xs">
-                        Mô hình: {scan.fruitModelVersion || "Không ghi nhận"} /{" "}
-                        {scan.qualityModelVersion || "Không ghi nhận"}. Điểm đầu
+                        Mô hình: {scan.fruitModelVersion || 'Không ghi nhận'} /{' '}
+                        {scan.qualityModelVersion || 'Không ghi nhận'}. Điểm đầu
                         ra chưa phải xác suất đúng đã hiệu chuẩn.
                       </p>
                       {scan.reviews[0] ? (
                         <div>
                           <p>
-                            Xác nhận:{" "}
+                            Xác nhận:{' '}
                             {scan.reviews[0].unsuitable
-                              ? "Ảnh không phù hợp"
+                              ? 'Ảnh không phù hợp'
                               : `${
-                                  FRUIT_LABELS[scan.reviews[0].fruitType || ""]
+                                  FRUIT_LABELS[scan.reviews[0].fruitType || '']
                                 } · ${quality(scan.reviews[0].qualityStatus)}`}
                           </p>
                           <p>
-                            {scan.reviews[0].reviewer.name} ·{" "}
+                            {scan.reviews[0].reviewer.name} ·{' '}
                             {fmt(scan.reviews[0].createdAt)}
                           </p>
                           <p className="whitespace-pre-wrap">
@@ -589,7 +589,7 @@ export default function BatchDetail() {
                       ) : (
                         <p>Chưa được người kiểm tra xác nhận.</p>
                       )}
-                      {batch.status === "OPEN" && (
+                      {batch.status === 'OPEN' && (
                         <ReviewForm
                           key={`${scan.id}-${scan.reviews[0]?.id || 0}`}
                           scan={scan}
@@ -598,8 +598,8 @@ export default function BatchDetail() {
                       )}
                     </>
                   )}
-                  {batch.status === "OPEN" &&
-                    scan.processStatus !== "PROCESSING" &&
+                  {batch.status === 'OPEN' &&
+                    scan.processStatus !== 'PROCESSING' &&
                     !scan.reviews.length && (
                       <button
                         className="no-print text-red-700"
