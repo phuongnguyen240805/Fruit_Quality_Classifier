@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import AppNav from '@/components/AppNav';
 import { FRUIT_LABELS } from '@/lib/domain';
@@ -45,7 +45,10 @@ export default function DashboardPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const currentRequest = useRef(0);
   const load = useCallback(async () => {
+    currentRequest.current += 1;
+    const requestNumber = currentRequest.current;
     setBusy(true);
     setError('');
     try {
@@ -53,13 +56,15 @@ export default function DashboardPage() {
         `/api/inspection-stats?${new URLSearchParams({ from, to, fruit })}`
       );
       const result = await response.json();
+      if (requestNumber !== currentRequest.current) return;
       if (!response.ok) throw new Error(result.error);
       setReport(result.data);
     } catch (err) {
+      if (requestNumber !== currentRequest.current) return;
       setReport(null);
       setError(err instanceof Error ? err.message : 'Không tải được thống kê');
     } finally {
-      setBusy(false);
+      if (requestNumber === currentRequest.current) setBusy(false);
     }
   }, [from, to, fruit]);
   useEffect(() => {

@@ -16,8 +16,8 @@
 - TypeScript: đã chạy thành công.
 - Lint: các lỗi đã sửa; còn cảnh báo console/confirm và một class của template cũ.
 - Build chuẩn gồm lint, type-check và tối ưu production: đã thành công.
-- Unit test: có kiểm tra xác suất, nhãn hỗ trợ, session/Origin, thống kê review và điều kiện chốt.
-- CI Linux với MySQL 8: migration và smoke toàn luồng đăng nhập/quyền/upload/ảnh/review/thống kê/chốt/CSV đã thành công. Run: https://github.com/phuongnguyen240805/Fruit_Quality_Classifier/actions/runs/48956532742
+- CI: 34 kiểm thử đã qua, gồm kiểm tra xác suất, nhãn hỗ trợ, session/Origin, thống kê review và điều kiện chốt.
+- CI Linux với MySQL 8: migration và smoke toàn luồng đăng nhập/quyền/upload/ảnh/review/thống kê/chốt/CSV đã thành công. Run: https://github.com/phuongnguyen240805/Fruit_Quality_Classifier/actions/runs/48957529647
 
 ## Phụ thuộc chưa hoàn tất
 
