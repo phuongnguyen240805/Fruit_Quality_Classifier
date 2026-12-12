@@ -50,4 +50,5 @@ local
 .env
 /storage/
 /tmp/
+/output/
 *.tsbuildinfo

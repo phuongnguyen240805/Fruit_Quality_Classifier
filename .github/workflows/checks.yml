@@ -35,4 +35,13 @@ jobs:
       - run: npm run lint
       - run: npm test -- --runInBand
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
       - run: node scripts/smoke.cjs
+        env:
+          RUN_BROWSER_QA: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-pdf-evidence
+          path: output/qa
+          retention-days: 14

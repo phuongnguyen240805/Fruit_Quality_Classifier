@@ -14,7 +14,7 @@ const origin = 'http://127.0.0.1:3210';
 const suffix = crypto.randomUUID();
 const storage = path.resolve('.next', `smoke-images-${suffix}`);
 const password = crypto.randomBytes(20).toString('hex');
-const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jvZkAAAAASUVORK5CYII=';
+const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAY0lEQVR4nO3PQQ3AIADAQEAXbxQjcCJ4XJb0FLRz3zP+bOmAVw1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oH69kAbamCWzwAAAAAElFTkSuQmCC';
 let server, inference;
 const users = [];
 async function call(route, options = {}, cookie) {
@@ -78,6 +78,22 @@ async function main() {
   assert.equal((await call(`/api/history?id=${prediction.scanId}`, { method: 'DELETE' }, owner)).status, 409);
   response = await call(`/api/batches/${batch.id}?format=csv`, {}, owner); assert.equal(response.status, 200); assert((await response.text()).includes('Review correction'));
   console.log('PASS: login, ownership, upload, protected images, review, statistics, completion, CSV');
+  if (process.env.RUN_BROWSER_QA === '1') {
+    const fixtureDir = path.join(storage, 'fixtures');
+    await fs.mkdir(fixtureDir, { recursive: true });
+    const files = [];
+    for (let index = 0; index < 3; index += 1) {
+      const file = path.join(fixtureDir, `sample-${index}.png`);
+      await fs.writeFile(file, Buffer.from(png.split(',')[1], 'base64'));
+      files.push(file);
+    }
+    const browser = spawn(process.execPath, ['scripts/browser-smoke.cjs'], {
+      env: { ...process.env, QA_BASE_URL: origin, QA_EMAIL: users[0].email, QA_PASSWORD: password, QA_SAMPLES: JSON.stringify([{ fruit: 'apple', files }]) },
+      stdio: 'inherit',
+    });
+    const exitCode = await new Promise((resolve, reject) => { browser.on('error', reject); browser.on('exit', resolve); });
+    assert.equal(exitCode, 0, 'Browser regression checks failed');
+  }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   if (server) server.kill(); if (inference) inference.close();
