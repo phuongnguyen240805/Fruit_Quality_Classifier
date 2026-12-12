@@ -6,6 +6,10 @@
  */
 
 import type { NextApiRequest, NextApiResponse } from 'next';
+
+import { apiError, HttpError, ownerFilter, requireUser } from '@/lib/auth';
+import { positiveId } from '@/lib/domain';
+import { removeImage } from '@/lib/images';
 import prisma from '@/lib/prisma';
 
 interface HistoryItem {
@@ -49,15 +53,30 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ApiResponse>
 ) {
+  let user: Awaited<ReturnType<typeof requireUser>>;
+  try {
+    user = await requireUser(req, res);
+  } catch (error) {
+    return apiError(res, error);
+  }
   // ── GET: Lấy lịch sử quét (có phân trang) ────────────────────────────
   if (req.method === 'GET') {
     try {
-      const page = Math.max(1, parseInt((req.query.page as string) ?? '1', 10));
-      const limit = Math.min(50, parseInt((req.query.limit as string) ?? '10', 10));
+      const page = Math.max(1, Number(req.query.page || 1));
+      const limit = Math.min(50, Number(req.query.limit || 10));
+      if (
+        !Number.isSafeInteger(page) ||
+        !Number.isSafeInteger(limit) ||
+        limit < 1
+      )
+        return res
+          .status(400)
+          .json({ success: false, error: 'Phân trang không hợp lệ' });
       const skip = (page - 1) * limit;
 
       const [records, total] = await Promise.all([
         prisma.scanHistory.findMany({
+          where: { ...ownerFilter(user), processStatus: 'COMPLETED' },
           skip,
           take: limit,
           orderBy: { createdAt: 'desc' },
@@ -69,8 +88,8 @@ export default async function handler(
             fruitConfidence: true,
             qualityStatus: true,
             qualityConfidence: true,
-            originalImage: false,  // Không lấy ảnh trong danh sách
-            heatmapImage: false,   // Không lấy heatmap trong danh sách
+            originalImage: false, // Không lấy ảnh trong danh sách
+            heatmapImage: false, // Không lấy heatmap trong danh sách
             advice: true,
             province: true,
             season: true,
@@ -79,7 +98,9 @@ export default async function handler(
             humidity: true,
           },
         }),
-        prisma.scanHistory.count(),
+        prisma.scanHistory.count({
+          where: { ...ownerFilter(user), processStatus: 'COMPLETED' },
+        }),
       ]);
 
       const data: HistoryItem[] = records.map((r) => ({
@@ -114,19 +135,51 @@ export default async function handler(
 
   // ── DELETE: Xoá bản ghi ───────────────────────────────────────────────
   if (req.method === 'DELETE') {
-    const id = parseInt((req.query.id as string) ?? '', 10);
-    if (isNaN(id)) {
+    let id: number;
+    try {
+      id = positiveId(req.query.id);
+    } catch {
       return res.status(400).json({ success: false, error: 'ID không hợp lệ' });
     }
 
     try {
-      await prisma.scanHistory.delete({ where: { id } });
-      return res.status(200).json({ success: true, message: `Đã xoá bản ghi #${id}` });
+      const images = await prisma.$transaction(async (tx) => {
+        const record = await tx.scanHistory.findFirst({
+          where: { id, ...ownerFilter(user) },
+        });
+        if (!record) throw new HttpError(404, 'Không tìm thấy bản ghi');
+        if (record.batchId) {
+          const lock = await tx.batch.updateMany({
+            where: { id: record.batchId, status: 'OPEN' },
+            data: { revision: { increment: 1 } },
+          });
+          if (!lock.count) throw new HttpError(409, 'Lô đã hoàn tất');
+        }
+        if (record.processStatus === 'PROCESSING')
+          throw new HttpError(409, 'Mẫu đang xử lý');
+        if (await tx.scanReview.count({ where: { scanId: id } }))
+          throw new HttpError(409, 'Giữ mẫu đã xác nhận để bảo toàn lịch sử');
+        await tx.scanHistory.delete({ where: { id } });
+        return [record.originalImage, record.heatmapImage];
+      });
+      await Promise.all(
+        images
+          .filter((url): url is string => !!url)
+          .map((url) => removeImage(url).catch(console.error))
+      );
+      return res
+        .status(200)
+        .json({ success: true, message: `Đã xoá bản ghi #${id}` });
     } catch (err) {
+      if (err instanceof HttpError) return apiError(res, err);
       console.error('[history DELETE]', err);
-      return res.status(404).json({ success: false, error: 'Không tìm thấy bản ghi' });
+      return res
+        .status(404)
+        .json({ success: false, error: 'Không tìm thấy bản ghi' });
     }
   }
 
-  return res.status(405).json({ success: false, error: 'Phương thức không được hỗ trợ' });
+  return res
+    .status(405)
+    .json({ success: false, error: 'Phương thức không được hỗ trợ' });
 }

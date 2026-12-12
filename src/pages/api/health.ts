@@ -5,8 +5,9 @@
  */
 
 import type { NextApiRequest, NextApiResponse } from 'next';
-import prisma from '@/lib/prisma';
+
 import { checkFlaskHealth } from '@/lib/flaskClient';
+import prisma from '@/lib/prisma';
 
 interface HealthResponse {
   status: 'ok' | 'degraded' | 'error';
@@ -27,9 +28,7 @@ export default async function handler(
 
   // Kiểm tra DB và Flask song song để tiết kiệm thời gian
   const [dbOk, flaskOk] = await Promise.all([
-    prisma.$queryRaw`SELECT 1`
-      .then(() => true)
-      .catch(() => false),
+    prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false),
     checkFlaskHealth(),
   ]);
 
@@ -41,10 +40,18 @@ export default async function handler(
   const allOk = dbOk && flaskOk;
   const anyOk = dbOk || flaskOk;
 
-  const statusCode = allOk ? 200 : anyOk ? 207 : 503;
+  let statusCode = 503;
+  let status: HealthResponse['status'] = 'error';
+  if (allOk) {
+    statusCode = 200;
+    status = 'ok';
+  } else if (anyOk) {
+    statusCode = 207;
+    status = 'degraded';
+  }
 
   return res.status(statusCode).json({
-    status: allOk ? 'ok' : anyOk ? 'degraded' : 'error',
+    status,
     services,
     timestamp: new Date().toISOString(),
   });

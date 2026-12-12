@@ -31,6 +31,12 @@ model User {
   id      Int      @id @default(autoincrement())
   email   String   @unique @db.VarChar(255)
   name    String?  @db.VarChar(255)
+  passwordHash String? @db.VarChar(255)
+  role         String @default("INSPECTOR") @db.VarChar(20)
+  sessions     Session[]
+  batches      Batch[]
+  scans        ScanHistory[]
+  reviews      ScanReview[]
   posts   Post[]
   profile Profile?
 }
@@ -38,6 +44,15 @@ model User {
 model ScanHistory {
   id                Int      @id @default(autoincrement())
   createdAt         DateTime @default(now()) @db.Timestamp(6)
+  ownerId           Int?
+  owner             User? @relation(fields: [ownerId], references: [id])
+  batchId           Int?
+  batch             Batch? @relation(fields: [batchId], references: [id])
+  processStatus     String @default("COMPLETED") @db.VarChar(20)
+  fruitModelVersion String? @db.VarChar(100)
+  qualityModelVersion String? @db.VarChar(100)
+  reviewRequired    Boolean @default(true)
+  reviews           ScanReview[]
   fruitType         String   @db.VarChar(50)
   fruitConfidence   Float
   qualityStatus     String   @db.VarChar(50)
@@ -50,4 +65,50 @@ model ScanHistory {
   weather           String?  @db.VarChar(50)
   temperature       Float?
   humidity          Float?
-}
+  @@index([ownerId, createdAt])
+  @@index([batchId, createdAt])
+}
+
+model Session {
+  id        String @id @db.VarChar(64)
+  userId    Int
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model Batch {
+  id Int @id @default(autoincrement())
+  code String @unique @db.VarChar(50)
+  name String @db.VarChar(100)
+  fruitType String @db.VarChar(50)
+  supplier String? @db.VarChar(150)
+  quantity Int
+  unit String @db.VarChar(30)
+  receivedAt DateTime
+  notes String? @db.Text
+  status String @default("OPEN") @db.VarChar(20)
+  rottenThreshold Float @default(20)
+  activeScans Int @default(0)
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  ownerId Int
+  owner User @relation(fields: [ownerId], references: [id])
+  scans ScanHistory[]
+  @@index([ownerId, createdAt])
+}
+
+model ScanReview {
+  id Int @id @default(autoincrement())
+  scanId Int
+  scan ScanHistory @relation(fields: [scanId], references: [id])
+  reviewerId Int
+  reviewer User @relation(fields: [reviewerId], references: [id])
+  fruitType String? @db.VarChar(50)
+  qualityStatus String? @db.VarChar(20)
+  unsuitable Boolean @default(false)
+  notes String? @db.Text
+  createdAt DateTime @default(now())
+  @@index([scanId, id])
+}

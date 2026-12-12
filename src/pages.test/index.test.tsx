@@ -1,20 +1,47 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 
 import Index from '@/pages/index';
 
-// The easiest solution to mock `next/router`: https://github.com/vercel/next.js/issues/7479
-// The mock has been moved to `__mocks__` folder to avoid duplication
+describe('Scanner model scope', () => {
+  beforeEach(() => {
+    global.fetch = jest.fn().mockImplementation((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: async () =>
+          url === '/api/batches'
+            ? {
+                data: [
+                  {
+                    id: 1,
+                    code: 'CAM-1',
+                    fruitType: 'orange',
+                    status: 'OPEN',
+                  },
+                ],
+              }
+            : {
+                data: {
+                  supported_fruits: ['apple', 'banana', 'orange'],
+                  quality_supported_fruits: ['apple', 'banana', 'orange'],
+                  review_required: true,
+                },
+              },
+      })
+    );
+  });
 
-describe('Index page', () => {
-  describe('Render method', () => {
-    it('should have h1 tag', () => {
-      render(<Index />);
-
-      const heading = screen.getByRole('heading', {
-        name: /Boilerplate code/,
-      });
-
-      expect(heading).toBeInTheDocument();
-    });
+  it('shows actual supported classes and requires a batch before scanning', async () => {
+    render(<Index />);
+    expect(
+      screen.getByRole('heading', { name: 'Quét mẫu trái cây' })
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByText(/Loại mô hình đang hỗ trợ:/)).toHaveTextContent(
+        'Táo, Chuối, Cam'
+      )
+    );
+    expect(
+      screen.getByRole('button', { name: 'Phân tích / thử lại ảnh lỗi' })
+    ).toBeDisabled();
   });
 });

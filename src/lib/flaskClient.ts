@@ -1,44 +1,86 @@
-/**
- * lib/flaskClient.ts — Client gọi Flask AI Backend
- * ==================================================
- * Đóng gói toàn bộ logic gọi Flask vào một chỗ:
- * - Tự động lấy URL từ biến môi trường
- * - Xử lý lỗi nhất quán
- * - Kiểu dữ liệu TypeScript rõ ràng
- */
-
-export interface FruitPredictions {
-  apple: number;
-  banana: number;
-  orange: number;
-  [key: string]: number;
-}
-
-export interface QualityPredictions {
-  fresh: number;
-  rotten: number;
-}
+import { isFruit } from './domain';
 
 export interface FlaskPredictResponse {
-  success: boolean;
+  success: true;
   best_fruit: string;
   best_fruit_confidence: number;
-  quality_status: string;
+  quality_status: 'fresh' | 'rotten';
   quality_confidence: number;
-  fruit_predictions: FruitPredictions;
-  quality_predictions: QualityPredictions;
-  original_image: string;   // "data:image/png;base64,..."
-  heatmap_image: string;    // "data:image/png;base64,..."
-  error?: string;
+  fruit_predictions: Record<string, number>;
+  quality_predictions: { fresh: number; rotten: number };
+  original_image: string;
+  heatmap_image: string;
+  heatmap_target: string;
+  review_required: boolean;
+  review_reasons: string[];
+  model_versions: { fruit: string; quality: string };
+  supported_fruits: string[];
 }
-
-const FLASK_BASE_URL =
-  process.env.FLASK_API_URL ?? 'http://localhost:5000';
-
-/**
- * Gửi ảnh dưới dạng FormData đến Flask /api/predict
- * Trả về kết quả phân tích + Grad-CAM heatmap
- */
+export interface ModelCapabilities {
+  supported_fruits: string[];
+  quality_supported_fruits: string[];
+  model_versions: { fruit: string; quality: string };
+  review_required: boolean;
+}
+const FLASK_BASE_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
+const probability = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  value >= 0 &&
+  value <= 100;
+export function validatePrediction(value: unknown): FlaskPredictResponse {
+  const data = value as FlaskPredictResponse;
+  if (
+    !data ||
+    data.success !== true ||
+    !isFruit(data.best_fruit) ||
+    !probability(data.best_fruit_confidence) ||
+    !['fresh', 'rotten'].includes(data.quality_status) ||
+    !probability(data.quality_confidence) ||
+    !data.fruit_predictions ||
+    !data.quality_predictions ||
+    !Array.isArray(data.supported_fruits) ||
+    !data.supported_fruits.length ||
+    !data.supported_fruits.every(isFruit) ||
+    new Set(data.supported_fruits).size !== data.supported_fruits.length ||
+    !data.supported_fruits.includes(data.best_fruit) ||
+    typeof data.review_required !== 'boolean' ||
+    !Array.isArray(data.review_reasons) ||
+    !data.review_reasons.every((x) => typeof x === 'string') ||
+    !data.model_versions ||
+    typeof data.model_versions.fruit !== 'string' ||
+    typeof data.model_versions.quality !== 'string' ||
+    !data.model_versions.fruit ||
+    !data.model_versions.quality ||
+    data.model_versions.fruit.length > 100 ||
+    data.model_versions.quality.length > 100 ||
+    typeof data.original_image !== 'string' ||
+    typeof data.heatmap_image !== 'string' ||
+    !data.original_image.startsWith('data:image/png;base64,') ||
+    !data.heatmap_image.startsWith('data:image/png;base64,') ||
+    data.heatmap_target !== data.quality_status
+  )
+    throw new Error('Phản hồi AI không đúng hợp đồng');
+  const entries = Object.entries(data.fruit_predictions);
+  const qualities = data.quality_predictions;
+  if (
+    entries.length !== data.supported_fruits.length ||
+    entries.some(
+      ([key, score]) =>
+        !data.supported_fruits.includes(key) || !probability(score)
+    ) ||
+    Math.abs(entries.reduce((sum, [, score]) => sum + score, 0) - 100) > 0.1 ||
+    !probability(qualities.fresh) ||
+    !probability(qualities.rotten) ||
+    Math.abs(qualities.fresh + qualities.rotten - 100) > 0.1 ||
+    data.best_fruit_confidence !== data.fruit_predictions[data.best_fruit] ||
+    entries.some(([, score]) => score > data.best_fruit_confidence) ||
+    data.quality_confidence !== qualities[data.quality_status] ||
+    data.quality_confidence < Math.max(qualities.fresh, qualities.rotten)
+  )
+    throw new Error('Điểm dự đoán AI không hợp lệ');
+  return data;
+}
 export async function callFlaskPredict(
   imageBuffer: Buffer,
   filename: string,
@@ -46,44 +88,43 @@ export async function callFlaskPredict(
   cropType?: string
 ): Promise<FlaskPredictResponse> {
   const formData = new FormData();
-  const blob = new Blob([imageBuffer], { type: mimeType });
-  formData.append('file', blob, filename);
-  if (cropType) {
-    formData.append('crop_type', cropType);
-  }
-
+  formData.append(
+    'file',
+    new Blob([imageBuffer], { type: mimeType }),
+    filename
+  );
+  formData.append('crop_type', cropType || 'auto');
   const response = await fetch(`${FLASK_BASE_URL}/api/predict`, {
     method: 'POST',
     body: formData,
-    // Timeout 60s vì TensorFlow cần thời gian khởi tạo lần đầu
     signal: AbortSignal.timeout(60_000),
   });
-
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(
-      `Flask API trả về lỗi ${response.status}: ${text.slice(0, 200)}`
-    );
-  }
-
-  const data = (await response.json()) as FlaskPredictResponse;
-
-  if (!data.success) {
-    throw new Error(data.error ?? 'Flask trả về lỗi không xác định');
-  }
-
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'AI không sẵn sàng');
+  return validatePrediction(data);
+}
+export async function getFlaskCapabilities(): Promise<ModelCapabilities> {
+  const response = await fetch(`${FLASK_BASE_URL}/api/health`, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error('AI không sẵn sàng');
+  const data = await response.json();
+  if (
+    data.status !== 'ok' ||
+    data.models_loaded !== true ||
+    !Array.isArray(data.supported_fruits) ||
+    !data.supported_fruits.length ||
+    !data.supported_fruits.every(isFruit) ||
+    !Array.isArray(data.quality_supported_fruits) ||
+    !data.quality_supported_fruits.every(isFruit)
+  )
+    throw new Error('Cấu hình AI không hợp lệ');
   return data;
 }
-
-/**
- * Kiểm tra Flask AI backend có đang chạy không
- */
 export async function checkFlaskHealth(): Promise<boolean> {
   try {
-    const res = await fetch(`${FLASK_BASE_URL}/api/health`, {
-      signal: AbortSignal.timeout(5_000),
-    });
-    return res.ok;
+    await getFlaskCapabilities();
+    return true;
   } catch {
     return false;
   }

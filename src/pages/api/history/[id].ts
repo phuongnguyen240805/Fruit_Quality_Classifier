@@ -5,6 +5,9 @@
  */
 
 import type { NextApiRequest, NextApiResponse } from 'next';
+
+import { apiError, ownerFilter, requireUser } from '@/lib/auth';
+import { positiveId } from '@/lib/domain';
 import prisma from '@/lib/prisma';
 
 interface ScanDetail {
@@ -38,19 +41,31 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<SuccessResponse | ErrorResponse>
 ) {
+  let user: Awaited<ReturnType<typeof requireUser>>;
+  try {
+    user = await requireUser(req, res);
+  } catch (error) {
+    return apiError(res, error);
+  }
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, error: 'Chỉ hỗ trợ GET' });
   }
 
-  const id = parseInt(req.query.id as string, 10);
-  if (isNaN(id)) {
+  let id: number;
+  try {
+    id = positiveId(req.query.id);
+  } catch {
     return res.status(400).json({ success: false, error: 'ID không hợp lệ' });
   }
 
   try {
-    const record = await prisma.scanHistory.findUnique({ where: { id } });
+    const record = await prisma.scanHistory.findFirst({
+      where: { id, ...ownerFilter(user) },
+    });
     if (!record) {
-      return res.status(404).json({ success: false, error: 'Không tìm thấy bản ghi' });
+      return res
+        .status(404)
+        .json({ success: false, error: 'Không tìm thấy bản ghi' });
     }
 
     return res.status(200).json({
