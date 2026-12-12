@@ -71,7 +71,7 @@ npm test -- --runInBand
 npm run build
 ```
 
-Nếu thư mục Temp của Windows bị hạn chế, thêm `--cacheDirectory .next/jest-cache` vào lệnh test. Có compiler WASM chính thức của Next để hỗ trợ máy không tải được compiler native.
+Nếu thư mục Temp của Windows bị hạn chế, thêm `--cacheDirectory .next/jest-cache` vào lệnh test. Máy Windows kiểm tra hiện tại dùng compiler WASM chính thức cùng phiên bản Next; cài local riêng khi compiler native bị Application Control chặn.
 
 CI có MySQL riêng, chạy migration, các kiểm tra trên và `scripts/smoke.cjs` cho toàn luồng đăng nhập/quyền/quét/xác nhận/chốt/CSV. Smoke dùng AI stub, không đo accuracy.
 Chạy smoke local chỉ với **DB kiểm thử riêng** đã migrate và đã build, qua biến `SMOKE_DATABASE_URL`. Script tạo/xóa riêng dữ liệu test của nó, không reset database.
@@ -80,7 +80,7 @@ Nếu worker bị dừng đột ngột, xác nhận worker cũ đã ngừng rồ
 
 ## Giới hạn hiện tại
 
-- Còn cần chạy migration và toàn luồng trên MySQL thực tế; xem trạng thái xác minh trong `docs/IMPLEMENTATION.md`.
+- CI đã chạy migration và smoke toàn luồng trên MySQL 8; xem trạng thái xác minh trong `docs/IMPLEMENTATION.md`.
 - Huấn luyện và đánh giá xoài/thanh long cần runtime chạy được TensorFlow cùng dữ liệu đã kiểm tra nhóm ảnh.
 - Cảnh báo là ngưỡng quản lý do người dùng đặt, không phải tiêu chuẩn kiểm định được chứng nhận.
 - Rate limit đăng nhập hiện nằm trong bộ nhớ một process; triển khai nhiều instance cần kho giới hạn chung.

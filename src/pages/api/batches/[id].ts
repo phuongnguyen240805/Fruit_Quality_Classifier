@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 
 import { apiError, HttpError, ownerFilter, requireUser } from '@/lib/auth';
 import { batchStats, csvCell } from '@/lib/batches';
+import { parseBatchInput } from '@/lib/batchInput';
 import { positiveId } from '@/lib/domain';
 import prisma from '@/lib/prisma';
 
@@ -78,6 +79,23 @@ export default async function handler(
       }
       return res.json({ success: true, data: batch, stats });
     }
+    if (req.method === 'PATCH' && req.body?.action === 'update') {
+      const input = parseBatchInput(req.body);
+      await prisma.$transaction(async (tx) => {
+        const locked = await tx.batch.updateMany({
+          where: { id, ...ownerFilter(user), status: 'OPEN', activeScans: 0 },
+          data: { revision: { increment: 1 } },
+        });
+        if (!locked.count)
+          throw new HttpError(409, 'Lô đã hoàn tất hoặc còn ảnh đang xử lý');
+        const batch = await tx.batch.findUniqueOrThrow({ where: { id } });
+        const samples = await tx.scanHistory.count({ where: { batchId: id } });
+        if (samples && input.fruitType !== batch.fruitType)
+          throw new HttpError(409, 'Không đổi loại quả khi lô đã có mẫu');
+        await tx.batch.update({ where: { id }, data: input });
+      });
+      return res.json({ success: true });
+    }
     if (req.method === 'PATCH' && req.body?.action === 'complete') {
       await prisma.$transaction(async (tx) => {
         // Acquire the same row lock used by scan reservation and review writes.
@@ -114,6 +132,10 @@ export default async function handler(
     }
     return res.status(405).end();
   } catch (error) {
+    if ((error as { code?: string }).code === 'P2002')
+      return res
+        .status(409)
+        .json({ success: false, error: 'Mã lô đã tồn tại' });
     return apiError(res, error);
   }
 }

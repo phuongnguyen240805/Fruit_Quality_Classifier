@@ -4,7 +4,7 @@
 
 - Schema/migration tài khoản, session, lô hàng, chủ sở hữu, phiên bản mô hình, lịch sử xác nhận.
 - Đăng nhập bằng cookie HttpOnly, phiên 8 giờ, mật khẩu scrypt, kiểm tra Origin khi ghi.
-- Quản lý lô, quét theo lô, lưu ảnh ngoài DB, bảo vệ ảnh và API bằng quyền.
+- Tạo/sửa lô đang mở, khóa loại quả sau khi có mẫu; quét theo lô, lưu ảnh ngoài DB, bảo vệ ảnh và API bằng quyền.
 - Giữ dự đoán AI gốc; xác nhận hoặc loại ảnh không phù hợp, giữ các phiên bản review.
 - Khóa chốt lô cùng transaction với reservation/review để tránh chốt khi còn xử lý.
 - Thống kê xác nhận theo lô, cảnh báo theo ngưỡng, CSV và báo cáo in/lưu PDF.
@@ -15,16 +15,16 @@
 
 - TypeScript: đã chạy thành công.
 - Lint: các lỗi đã sửa; còn cảnh báo console/confirm và một class của template cũ.
-- Build biên dịch: đã chạy thành công với `--no-lint`; sẽ chạy lại build chuẩn sau kiểm tra cuối.
+- Build chuẩn gồm lint, type-check và tối ưu production: đã thành công.
 - Unit test: có kiểm tra xác suất, nhãn hỗ trợ, session/Origin, thống kê review và điều kiện chốt.
-- MySQL thật và smoke toàn luồng: cần chạy trên CI hoặc môi trường Docker hoạt động. Không xem unit test mock Prisma là thay thế kiểm tra database.
+- CI Linux với MySQL 8: migration và smoke toàn luồng đăng nhập/quyền/upload/ảnh/review/thống kê/chốt/CSV đã thành công. Run: https://github.com/phuongnguyen240805/Fruit_Quality_Classifier/actions/runs/48956532742
 
 ## Phụ thuộc chưa hoàn tất
 
 - Dữ liệu nguồn mới và công cụ train nằm trong repo AI.
 - Chưa công bố mô hình năm loại hoặc accuracy mới khi chưa chạy train/test.
 - Xác minh bố cục bản in PDF trong trình duyệt với lô thực tế.
-- Hoàn thiện so sánh theo lô/loại/thời gian trên dữ liệu thực tế; bản đầu có danh sách lô lọc loại và thống kê từng lô, dashboard theo ngày.
+- Dashboard xác nhận có bộ lọc ngày tạo lô/loại, tổng hợp theo nhãn đã xác nhận và bảng so sánh lô. Cần kiểm tra với dữ liệu kiểm định thực tế.
 
 ## Phân công hai người
 

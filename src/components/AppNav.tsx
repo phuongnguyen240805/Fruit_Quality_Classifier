@@ -15,7 +15,7 @@ export default function AppNav() {
         <Link href="/batches">Lô hàng</Link>
         <Link href="/">Quét mẫu</Link>
         <Link href="/history">Lịch sử AI</Link>
-        <Link href="/dashboard">Thống kê AI</Link>
+        <Link href="/dashboard">Thống kê xác nhận</Link>
         <button
           className="ml-auto"
           onClick={async () => {

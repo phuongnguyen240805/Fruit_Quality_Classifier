@@ -166,6 +166,136 @@ function ReviewForm({
   );
 }
 
+function BatchEdit({
+  batch,
+  save,
+}: {
+  batch: Batch;
+  save: (body: unknown) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    const form = new FormData(event.currentTarget);
+    try {
+      await save({
+        action: 'update',
+        code: form.get('code'),
+        name: form.get('name'),
+        fruitType: batch.fruitType,
+        supplier: form.get('supplier'),
+        quantity: Number(form.get('quantity')),
+        unit: form.get('unit'),
+        receivedAt: new Date(
+          new Date(batch.receivedAt).getTime() + 7 * 3600_000
+        )
+          .toISOString()
+          .slice(0, 10),
+        notes: form.get('notes'),
+        rottenThreshold: Number(form.get('threshold')),
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không lưu được lô');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <details className="no-print rounded border p-3">
+      <summary>Sửa thông tin lô</summary>
+      <form onSubmit={submit} className="mt-3 grid gap-3 md:grid-cols-2">
+        <label>
+          Mã lô
+          <input
+            className="field"
+            name="code"
+            defaultValue={batch.code}
+            required
+            maxLength={50}
+            pattern="[A-Za-z0-9_-]{1,50}"
+          />
+        </label>
+        <label>
+          Tên lô
+          <input
+            className="field"
+            name="name"
+            defaultValue={batch.name}
+            required
+            maxLength={100}
+          />
+        </label>
+        <label>
+          Nguồn hàng
+          <input
+            className="field"
+            name="supplier"
+            defaultValue={batch.supplier || ''}
+            maxLength={150}
+          />
+        </label>
+        <label>
+          Số lượng
+          <input
+            className="field"
+            name="quantity"
+            type="number"
+            min={1}
+            max={2147483647}
+            defaultValue={batch.quantity}
+            required
+          />
+        </label>
+        <label>
+          Đơn vị
+          <input
+            className="field"
+            name="unit"
+            defaultValue={batch.unit}
+            required
+            maxLength={30}
+          />
+        </label>
+        <label>
+          Ngưỡng cảnh báo (%)
+          <input
+            className="field"
+            name="threshold"
+            type="number"
+            min={0}
+            max={100}
+            defaultValue={batch.rottenThreshold}
+            required
+          />
+        </label>
+        <label>
+          Ghi chú
+          <textarea
+            className="field"
+            name="notes"
+            defaultValue={batch.notes || ''}
+            maxLength={4000}
+          />
+        </label>
+        {error && (
+          <p role="alert" className="text-red-700">
+            {error}
+          </p>
+        )}
+        <button
+          className="self-end rounded bg-blue-700 p-2 text-white"
+          disabled={busy}
+        >
+          {busy ? 'Đang lưu…' : 'Lưu thông tin lô'}
+        </button>
+      </form>
+    </details>
+  );
+}
+
 export default function BatchDetail() {
   const router = useRouter();
   const id = typeof router.query.id === 'string' ? router.query.id : '';
@@ -306,6 +436,22 @@ export default function BatchDetail() {
                 Vượt ngưỡng quản lý {batch.rottenThreshold}%. Cần xem lại các
                 mẫu và điều kiện của lô.
               </p>
+            )}
+            {batch.status === 'OPEN' && (
+              <BatchEdit
+                key={`${batch.id}-${batch.notes}-${batch.rottenThreshold}`}
+                batch={batch}
+                save={async (body) => {
+                  const response = await fetch(`/api/batches/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                  });
+                  const result = await response.json();
+                  if (!response.ok) throw new Error(result.error);
+                  await load();
+                }}
+              />
             )}
             <div className="no-print flex flex-wrap items-center gap-4">
               {batch.status === 'OPEN' && (

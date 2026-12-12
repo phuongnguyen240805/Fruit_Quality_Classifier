@@ -50,6 +50,9 @@ async function main() {
   let response = await call('/api/batches', { method: 'POST', ...json({ code: `TEST-${suffix}`, name: 'Test batch', fruitType: 'apple', quantity: 10, unit: 'quả', receivedAt: '2026-12-12', rottenThreshold: 20 }) }, owner);
   assert.equal(response.status, 201); const batch = (await response.json()).data;
   assert.equal((await call(`/api/batches/${batch.id}`, {}, stranger)).status, 404);
+  response = await call(`/api/batches/${batch.id}`, { method: 'PATCH', ...json({ action: 'update', code: batch.code, name: 'Updated batch', fruitType: 'apple', quantity: 11, unit: 'quả', receivedAt: '2026-12-12', rottenThreshold: 20, notes: 'Updated metadata' }) }, owner);
+  assert.equal(response.status, 200);
+
   const form = new FormData(); form.append('batch_id', String(batch.id)); form.append('file', new Blob([Buffer.from(png.split(',')[1], 'base64')], { type: 'image/png' }), 'mango.jpg');
   response = await call('/api/predict', { method: 'POST', body: form }, owner);
   assert.equal(response.status, 200); const prediction = await response.json(); assert.equal(prediction.fruitType, 'apple');
@@ -62,7 +65,15 @@ async function main() {
   response = await call(`/api/batches/${batch.id}`, {}, owner); const detail = await response.json();
   assert.equal(detail.stats.rotten, 1); assert.equal(detail.stats.corrected, 1); assert.equal(detail.stats.alert, true);
   assert.equal(detail.data.scans[0].qualityStatus, 'fresh');
+  const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  response = await call(`/api/inspection-stats?from=${today}&to=${today}&fruit=apple`, {}, owner);
+  assert.equal(response.status, 200); const stats = (await response.json()).data;
+  assert.equal(stats.totals.rotten, 1); assert.equal(stats.byFruit.apple.rotten, 1);
+  response = await call(`/api/inspection-stats?from=${today}&to=${today}`, {}, stranger);
+  assert.equal(response.status, 200); assert.equal((await response.json()).data.rows.length, 0);
+
   assert.equal((await complete()).status, 200);
+  assert.equal((await call(`/api/batches/${batch.id}`, { method: 'PATCH', ...json({ action: 'update', code: batch.code, name: 'Forbidden edit', fruitType: 'apple', quantity: 10, unit: 'quả', receivedAt: '2026-12-12' }) }, owner)).status, 409);
   assert.equal((await call(`/api/scans/${prediction.scanId}`, { method: 'POST', ...json({ fruitType: 'apple', qualityStatus: 'fresh' }) }, owner)).status, 409);
   assert.equal((await call(`/api/history?id=${prediction.scanId}`, { method: 'DELETE' }, owner)).status, 409);
   response = await call(`/api/batches/${batch.id}?format=csv`, {}, owner); assert.equal(response.status, 200); assert((await response.text()).includes('Review correction'));

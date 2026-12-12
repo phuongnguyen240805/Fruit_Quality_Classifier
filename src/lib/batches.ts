@@ -1,7 +1,19 @@
 import type { ScanHistory, ScanReview } from '@prisma/client';
 
 export type ReviewedScan = ScanHistory & { reviews: ScanReview[] };
-export function batchStats(scans: ReviewedScan[], threshold: number) {
+export function batchStats(
+  scans: {
+    processStatus: string;
+    fruitType: string;
+    qualityStatus: string;
+    reviews: {
+      fruitType: string | null;
+      qualityStatus: string | null;
+      unsuitable: boolean;
+    }[];
+  }[],
+  threshold: number
+) {
   const complete = scans.filter((scan) => scan.processStatus === 'COMPLETED');
   const reviewed = complete.filter((scan) => scan.reviews.length > 0);
   const valid = reviewed.filter((scan) => !scan.reviews[0]!.unsuitable);
