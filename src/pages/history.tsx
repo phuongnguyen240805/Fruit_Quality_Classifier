@@ -159,14 +159,14 @@ export default function HistoryPage() {
         </div>
 
         <div
-          className={`flex gap-6 transition-all duration-300 ${
-            panelOpen ? 'flex-row' : ''
+          className={`flex flex-col gap-6 transition-all duration-300 ${
+            panelOpen ? 'lg:flex-row' : ''
           }`}
         >
           {/* ── LEFT: Table ── */}
           <div
             className={`min-w-0 flex-1 transition-all duration-300 ${
-              panelOpen ? 'w-3/5' : 'w-full'
+              panelOpen ? 'w-full lg:w-3/5' : 'w-full'
             }`}
           >
             {/* Filter bar */}
@@ -250,7 +250,7 @@ export default function HistoryPage() {
             </div>
 
             {/* Table */}
-            <div className="lab-card overflow-hidden">
+            <div className="lab-card overflow-x-auto">
               {loading ? (
                 <div className="flex flex-col items-center gap-3 p-8 text-slate-400">
                   <svg
@@ -301,7 +301,7 @@ export default function HistoryPage() {
               ) : (
                 <>
                   {/* Table header */}
-                  <div className="grid grid-cols-[40px_1fr_120px_110px_110px_110px_80px] gap-0 border-b border-slate-100 bg-slate-50/80">
+                  <div className="grid min-w-[760px] grid-cols-[40px_1fr_120px_110px_110px_110px_80px] gap-0 border-b border-slate-100 bg-slate-50/80">
                     {[
                       '#',
                       'Nông sản',
@@ -328,7 +328,7 @@ export default function HistoryPage() {
                       <div
                         key={item.id}
                         onClick={() => openDetail(item.id)}
-                        className={`grid cursor-pointer grid-cols-[40px_1fr_120px_110px_110px_110px_80px] gap-0 border-b border-slate-100 transition-colors ${
+                        className={`grid min-w-[760px] cursor-pointer grid-cols-[40px_1fr_120px_110px_110px_110px_80px] gap-0 border-b border-slate-100 transition-colors ${
                           isSelected
                             ? 'border-l-2 border-l-blue-500 bg-blue-50/60'
                             : idx % 2 === 0
@@ -534,7 +534,7 @@ export default function HistoryPage() {
 
           {/* ── RIGHT: Detail Panel ── */}
           {panelOpen && (
-            <div className="animate-slide-in-right w-[420px] shrink-0">
+            <div className="animate-slide-in-right w-full shrink-0 lg:w-[420px]">
               <div className="lab-card sticky top-24 overflow-hidden">
                 {/* Panel header */}
                 <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-5 py-4">

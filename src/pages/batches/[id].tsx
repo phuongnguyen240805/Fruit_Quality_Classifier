@@ -365,7 +365,7 @@ export default function BatchDetail() {
   return (
     <>
       <AppNav />
-      <main className="batch-report mx-auto max-w-6xl space-y-5 p-6">
+      <main className="batch-report lab-screen mx-auto max-w-6xl space-y-5 p-6">
         {error && (
           <p role="alert" className="text-red-700">
             {error}

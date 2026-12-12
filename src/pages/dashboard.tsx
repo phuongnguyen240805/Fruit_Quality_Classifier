@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import AppNav from '@/components/AppNav';
+import LabIcon from '@/components/LabIcon';
 import { FRUIT_LABELS } from '@/lib/domain';
 
 interface Row {
@@ -73,13 +74,21 @@ export default function DashboardPage() {
   return (
     <>
       <AppNav />
-      <main className="mx-auto max-w-6xl space-y-5 p-6">
-        <h1 className="text-2xl font-bold">Thống kê mẫu đã xác nhận</h1>
-        <p>
-          Lọc theo ngày tạo lô (giờ Việt Nam), tối đa 366 ngày. Loại quả trong
-          bộ lọc là loại dự kiến của lô.
-        </p>
-        <div className="flex flex-wrap gap-4">
+      <main className="lab-screen space-y-6">
+        <div className="lab-page-heading animate-fade-in-up">
+          <div>
+            <span className="lab-eyebrow">INSPECTION ANALYTICS</span>
+            <h1>Thống kê mẫu đã xác nhận</h1>
+            <p>
+              Lọc theo ngày tạo lô (giờ Việt Nam), tối đa 366 ngày. Loại quả
+              trong bộ lọc là loại dự kiến của lô.
+            </p>
+          </div>
+          <span className="lab-tag">
+            <LabIcon name="check" /> Dữ liệu đã xác nhận
+          </span>
+        </div>
+        <div className="lab-card flex flex-wrap items-end gap-4 p-5">
           <label>
             Từ ngày
             <input
@@ -113,7 +122,11 @@ export default function DashboardPage() {
               ))}
             </select>
           </label>
-          <button onClick={load} disabled={busy}>
+          <button
+            className="lab-button lab-button-primary"
+            onClick={load}
+            disabled={busy}
+          >
             Làm mới
           </button>
         </div>
@@ -136,55 +149,106 @@ export default function DashboardPage() {
                 ['Đã sửa kết quả AI', report.totals.corrected],
                 ['Lô vượt ngưỡng', report.totals.alerts],
               ].map(([label, value]) => (
-                <div key={label} className="rounded border bg-white p-4">
-                  <p>{label}</p>
-                  <strong className="text-2xl">{value}</strong>
-                </div>
-              ))}
-            </div>
-            <section className="rounded border bg-white p-4">
-              <h2 className="mb-3 text-lg font-bold">
-                Phân bố theo loại quả đã xác nhận
-              </h2>
-              {Object.entries(report.byFruit).map(([key, count]) => (
-                <div key={key} className="mb-4">
-                  <p>
-                    {FRUIT_LABELS[key]} — {count.fresh} tươi / {count.rotten}{' '}
-                    hỏng
-                  </p>
-                  <div
-                    className="flex h-4 overflow-hidden rounded bg-slate-100"
-                    role="img"
-                    aria-label={`${FRUIT_LABELS[key]}: ${count.fresh} tươi, ${count.rotten} hỏng`}
-                  >
-                    <span
-                      className="bg-emerald-500"
-                      style={{
-                        width: `${
-                          (100 * count.fresh) /
-                          (count.fresh + count.rotten || 1)
-                        }%`,
-                      }}
+                <div
+                  key={label}
+                  className="lab-card lab-stat-card animate-fade-in-up"
+                >
+                  <span className="lab-stat-icon">
+                    <LabIcon
+                      name={label === 'Lô trong kỳ' ? 'batch' : 'chart'}
                     />
-                    <span
-                      className="bg-red-500"
-                      style={{
-                        width: `${
-                          (100 * count.rotten) /
-                          (count.fresh + count.rotten || 1)
-                        }%`,
-                      }}
-                    />
+                  </span>
+                  <div>
+                    <p>{label}</p>
+                    <strong>{value}</strong>
                   </div>
                 </div>
               ))}
-              {!Object.keys(report.byFruit).length && (
-                <p>Chưa có mẫu phù hợp đã xác nhận.</p>
-              )}
-            </section>
-            <section className="overflow-x-auto">
-              <h2 className="mb-3 text-lg font-bold">So sánh các lô</h2>
-              <table className="w-full border-collapse bg-white text-left">
+            </div>
+            <div className="lab-distribution-grid">
+              <section className="lab-card lab-panel animate-fade-in-up">
+                <h2 className="lab-panel-title">
+                  <LabIcon name="chart" /> Tỷ lệ mẫu đã xác nhận
+                </h2>
+                <div className="lab-donut">
+                  <div
+                    className="lab-donut-ring"
+                    role="img"
+                    aria-label={`${report.totals.fresh} mẫu tươi, ${report.totals.rotten} mẫu hỏng đã xác nhận`}
+                    style={{
+                      background:
+                        report.totals.fresh + report.totals.rotten
+                          ? `conic-gradient(#10b981 ${
+                              (100 * report.totals.fresh) /
+                              (report.totals.fresh + report.totals.rotten)
+                            }%, #f43f5e 0)`
+                          : '#e2e8f0',
+                    }}
+                  >
+                    <span>
+                      <strong>
+                        {report.totals.fresh + report.totals.rotten}
+                      </strong>
+                      <small>Mẫu phù hợp</small>
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <span className="lab-tag">
+                      🟢 {report.totals.fresh} tươi
+                    </span>
+                    <span className="lab-tag">
+                      🔴 {report.totals.rotten} hỏng
+                    </span>
+                  </div>
+                </div>
+              </section>
+              <section className="lab-card lab-panel animate-fade-in-up">
+                <h2 className="lab-panel-title">
+                  <LabIcon name="chart" />
+                  Phân bố theo loại quả đã xác nhận
+                </h2>
+                {Object.entries(report.byFruit).map(([key, count]) => (
+                  <div key={key} className="mb-4">
+                    <p className="mb-2 text-xs font-semibold text-slate-600">
+                      {FRUIT_LABELS[key]} — {count.fresh} tươi / {count.rotten}{' '}
+                      hỏng
+                    </p>
+                    <div
+                      className="flex h-4 overflow-hidden rounded bg-slate-100"
+                      role="img"
+                      aria-label={`${FRUIT_LABELS[key]}: ${count.fresh} tươi, ${count.rotten} hỏng`}
+                    >
+                      <span
+                        className="bg-emerald-500 transition-all duration-700"
+                        style={{
+                          width: `${
+                            (100 * count.fresh) /
+                            (count.fresh + count.rotten || 1)
+                          }%`,
+                        }}
+                      />
+                      <span
+                        className="bg-rose-500 transition-all duration-700"
+                        style={{
+                          width: `${
+                            (100 * count.rotten) /
+                            (count.fresh + count.rotten || 1)
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+                {!Object.keys(report.byFruit).length && (
+                  <p>Chưa có mẫu phù hợp đã xác nhận.</p>
+                )}
+              </section>
+            </div>
+            <section className="lab-card lab-panel overflow-x-auto">
+              <h2 className="lab-panel-title">
+                <LabIcon name="batch" /> So sánh các lô
+              </h2>
+              <table className="w-full border-collapse bg-white text-left text-xs">
                 <thead>
                   <tr>
                     <th className="border p-2">Lô</th>

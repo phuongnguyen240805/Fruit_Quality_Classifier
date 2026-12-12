@@ -4,22 +4,48 @@ import type { AppProps } from 'next/app';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
+import type { AIStatus } from '@/components/AIStatus';
+import { AIStatusContext } from '@/components/AIStatus';
+
 export default function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const [verifiedPath, setVerifiedPath] = useState('');
+  const ready =
+    router.pathname === '/login' || verifiedPath === router.pathname;
+  const [aiStatus, setAIStatus] = useState<AIStatus>('checking');
+  useEffect(() => {
+    if (!ready || router.pathname === '/login') return undefined;
+    let current = true;
+    const check = async () => {
+      try {
+        const response = await fetch('/api/health');
+        const data = await response.json();
+        if (current)
+          setAIStatus(
+            response.ok && data.status === 'ok' ? 'online' : 'offline'
+          );
+      } catch {
+        if (current) setAIStatus('offline');
+      }
+    };
+    check();
+    const timer = setInterval(check, 20000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
+  }, [ready, router.pathname]);
   useEffect(() => {
     let current = true;
     if (router.pathname === '/login') {
-      setReady(true);
       return () => {
         current = false;
       };
     }
-    setReady(false);
     fetch('/api/auth/me')
       .then(async (response) => {
         if (!current) return;
-        if (response.ok) setReady(true);
+        if (response.ok) setVerifiedPath(router.pathname);
         else await router.replace('/login');
       })
       .catch(() => {
@@ -30,7 +56,9 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     };
   }, [router.pathname]);
   return ready ? (
-    <Component {...pageProps} />
+    <AIStatusContext.Provider value={aiStatus}>
+      <Component {...pageProps} />
+    </AIStatusContext.Provider>
   ) : (
     <p className="p-6">Đang kiểm tra phiên đăng nhập…</p>
   );

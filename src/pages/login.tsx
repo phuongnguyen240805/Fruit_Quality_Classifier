@@ -2,6 +2,8 @@ import { useRouter } from 'next/router';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
+import LabIcon from '@/components/LabIcon';
+
 export default function Login() {
   const router = useRouter();
   const [error, setError] = useState('');
@@ -30,43 +32,60 @@ export default function Login() {
     }
   }
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-2xl font-bold">Đăng nhập AgriScan</h1>
-      <form onSubmit={submit} className="space-y-4">
-        <label className="block">
-          Email
-          <input
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            className="block w-full rounded border p-2"
-          />
-        </label>
-        <label className="block">
-          Mật khẩu
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={200}
-            className="block w-full rounded border p-2"
-          />
-        </label>
-        {error && (
-          <p role="alert" className="text-red-700">
-            {error}
-          </p>
-        )}
-        <button
-          disabled={busy}
-          className="rounded bg-blue-700 px-4 py-2 text-white"
-        >
-          {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
-        </button>
-      </form>
-      <p className="mt-4 text-sm">Liên hệ quản trị để được cấp tài khoản.</p>
+    <main className="lab-login">
+      <div className="lab-login-brand animate-fade-in-up">
+        <span className="lab-brand-mark">
+          <LabIcon name="flask" />
+        </span>
+        <strong>
+          Fruits Quality <span>AI</span>
+        </strong>
+        <p>CNN Quality Assessment System</p>
+      </div>
+      <div className="lab-card lab-panel animate-fade-in-up">
+        <span className="lab-eyebrow">INSPECTION WORKSPACE</span>
+        <h1 className="my-2 text-xl font-bold">Đăng nhập AgriScan</h1>
+        <p className="mb-6 text-xs text-slate-500">
+          Truy cập lô hàng và kết quả kiểm tra của bạn.
+        </p>
+        <form onSubmit={submit} className="space-y-4">
+          <label className="block">
+            Email
+            <input
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              className="field"
+            />
+          </label>
+          <label className="block">
+            Mật khẩu
+            <input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              maxLength={200}
+              className="field"
+            />
+          </label>
+          {error && (
+            <p role="alert" className="text-red-700">
+              {error}
+            </p>
+          )}
+          <button
+            disabled={busy}
+            className="lab-button lab-button-primary w-full"
+          >
+            {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+          </button>
+        </form>
+        <p className="lab-hint text-center">
+          Liên hệ quản trị để được cấp tài khoản.
+        </p>
+      </div>
     </main>
   );
 }
