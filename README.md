@@ -87,3 +87,13 @@ Nếu worker bị dừng đột ngột, xác nhận worker cũ đã ngừng rồ
 - Camera và QR thuộc phạm vi sau, chưa triển khai.
 
 Mã nền dựa trên Next.js boilerplate; giữ nguyên thông tin bản quyền trong LICENSE.
+
+## Chạy demo năm loại
+
+Repo AI đã có mô hình ứng viên cho táo, chuối, cam, xoài và thanh long. Cài artifact đã xác minh theo `reports/exploratory-v1/README.md` trong repo AI, sau đó chạy tại repo web:
+
+```
+docker compose -f docker-compose.yaml -f docker-compose.candidate.yaml up --build -d
+```
+
+Override mount model chỉ đọc và chọn config ứng viên. Giao diện tự bật các loại API công bố; mỗi mẫu vẫn phải được người kiểm tra xác nhận. Kết quả validation còn hạn chế do ảnh gần trùng và khác biệt bối cảnh chụp, chưa thể coi là độ chính xác thực tế.

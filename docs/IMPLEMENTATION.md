@@ -16,13 +16,13 @@
 - TypeScript: đã chạy thành công.
 - Lint: các lỗi đã sửa; còn cảnh báo console/confirm và một class của template cũ.
 - Build chuẩn gồm lint, type-check và tối ưu production: đã thành công.
-- CI: 34 kiểm thử đã qua, gồm kiểm tra xác suất, nhãn hỗ trợ, session/Origin, thống kê review và điều kiện chốt.
-- CI Linux với MySQL 8: migration và smoke toàn luồng đăng nhập/quyền/upload/ảnh/review/thống kê/chốt/CSV đã thành công. Run: https://github.com/phuongnguyen240805/Fruit_Quality_Classifier/actions/runs/48957529647
+- CI: 35 kiểm thử đã qua, gồm kiểm tra xác suất, nhãn hỗ trợ, session/Origin, thống kê review và điều kiện chốt.
+- CI Linux với MySQL 8: migration và smoke toàn luồng đăng nhập/quyền/upload/ảnh/review/thống kê/chốt/CSV đã thành công. Run: https://github.com/phuongnguyen240805/Fruit_Quality_Classifier/actions/runs/48958252461
 
 ## Phụ thuộc chưa hoàn tất
 
 - Dữ liệu nguồn mới và công cụ train nằm trong repo AI.
-- Chưa công bố mô hình năm loại hoặc accuracy mới khi chưa chạy train/test.
+- Hai mô hình ứng viên năm loại đã huấn luyện và chạy smoke trên Linux. Báo cáo validation cùng hạn chế dữ liệu nằm trong repo AI: reports/exploratory-v1/README.md. Chưa có đánh giá độc lập theo quả vật lý.
 - Xác minh bố cục bản in PDF trong trình duyệt với lô thực tế.
 - Dashboard xác nhận có bộ lọc ngày tạo lô/loại, tổng hợp theo nhãn đã xác nhận và bảng so sánh lô. Cần kiểm tra với dữ liệu kiểm định thực tế.
 

@@ -1,0 +1,6 @@
+services:
+  ai-backend:
+    environment:
+      MODEL_CONFIG: /app/models/candidate-v1/candidate.json
+    volumes:
+      - ../Fruit_Quality_Classifier_AI_API/models/candidate-v1:/app/models/candidate-v1:ro
