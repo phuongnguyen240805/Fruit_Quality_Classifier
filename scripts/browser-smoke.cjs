@@ -89,8 +89,12 @@ async function main() {
         assert.equal((await saved).status(), 201);
         await article.getByRole('button', { name: 'Lưu điều chỉnh mới', exact: true }).waitFor();
       }
-      const csv = await page.request.get(batchUrl.replace('/batches/', '/api/batches/') + '?format=csv');
-      assert(csv.ok()); assert((await csv.text()).includes('Người kiểm tra'));
+      const downloading = page.waitForEvent('download');
+      await page.getByRole('link', { name: 'Tải CSV', exact: true }).click();
+      const csv = await downloading;
+      const csvPath = path.join(output, `${sample.fruit}-report.csv`);
+      await csv.saveAs(csvPath);
+      assert((await fs.readFile(csvPath, 'utf8')).includes('Người kiểm tra'));
       await page.getByRole('button', { name: 'Chốt lô', exact: true }).click();
       await page.getByText(/Trạng thái: Đã hoàn tất/).waitFor();
       assert.equal(await page.locator('article form').count(), 0);
