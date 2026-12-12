@@ -43,11 +43,24 @@ async function main() {
   try {
     await page.goto(origin + '/batches');
     await page.waitForURL('**/login');
+    await page.screenshot({ path: path.join(output, 'login-desktop.png'), fullPage: true });
     await page.getByLabel('Email', { exact: true }).fill(credentials.email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(credentials.password);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.waitForURL('**/batches');
     console.log('PASS: browser login');
+    await page.goto(origin + '/');
+    await page.getByRole('heading', { name: 'Quét mẫu trái cây', exact: true }).waitFor();
+    await page.getByText('Loại mô hình đang hỗ trợ:', { exact: false }).waitFor();
+    await fit();
+    await page.screenshot({ path: path.join(output, 'scanner-empty-desktop.png'), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 }); await fit();
+    await page.screenshot({ path: path.join(output, 'scanner-empty-mobile.png'), fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.route('**/api/predict', async route => {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      await route.continue();
+    });
     for (const sample of samples) {
       console.log(`Checking ${sample.fruit}`);
       const code = `QA-${sample.fruit}-${Date.now()}`;
@@ -67,12 +80,19 @@ async function main() {
       assert(await page.getByRole('button', { name: 'Chốt lô', exact: true }).isDisabled());
       await page.getByRole('link', { name: 'Thêm ảnh vào lô', exact: true }).click();
       await page.locator('input[type=file]').setInputFiles(sample.files);
+      await page.waitForFunction(count => document.querySelectorAll('.lab-queue article').length === count, sample.files.length);
       await page.getByRole('button', { name: 'Phân tích / thử lại ảnh lỗi', exact: true }).click();
+      await page.locator('.lab-optical-view .lab-scan-line').waitFor();
+      assert.equal(await page.locator('.lab-optical-view .lab-scan-line').evaluate(el => getComputedStyle(el).animationName), 'scan-line');
+      await page.screenshot({ path: path.join(output, `${sample.fruit}-processing.png`), fullPage: true });
       await page.waitForFunction(count => Array.from(document.querySelectorAll('article p')).filter(el => el.textContent === 'Hoàn thành').length === count, sample.files.length, { timeout: 180000 });
       await images();
       console.log(`PASS: ${sample.fruit} inference and images`);
       await fit();
       await page.screenshot({ path: path.join(output, `${sample.fruit}-scanner.png`), fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 }); await fit();
+      await page.screenshot({ path: path.join(output, `${sample.fruit}-scanner-mobile.png`), fullPage: true });
+      await page.setViewportSize({ width: 1440, height: 1000 });
       await page.goto(batchUrl);
       await page.locator('article').first().waitFor();
       assert.equal(await page.locator('article').count(), sample.files.length);
@@ -125,14 +145,22 @@ async function main() {
       await page.unroute('**/api/images/**');
       await page.goto(origin + '/dashboard');
       await page.getByRole('heading', { level: 1 }).waitFor();
+      await page.getByRole('heading', { name: 'So sánh các lô', exact: true }).waitFor();
       await page.screenshot({ path: path.join(output, `${sample.fruit}-dashboard.png`), fullPage: true });
       await page.setViewportSize({ width: 390, height: 844 }); await fit();
+      await page.screenshot({ path: path.join(output, `${sample.fruit}-dashboard-mobile.png`), fullPage: true });
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
+    await page.goto(origin + '/history');
+    await page.getByRole('heading', { name: 'Nhật Ký Kiểm Định', exact: true }).waitFor();
+    await page.screenshot({ path: path.join(output, 'history-desktop.png'), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 }); await fit();
+    await page.screenshot({ path: path.join(output, 'history-mobile.png'), fullPage: true });
     assert.deepEqual(errors, [], 'Browser runtime errors');
     await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ passed: true, evidence, errors }, null, 2));
     console.log('PASS: browser login, batches, inference, review, CSV, completion, desktop/mobile, print/PDF');
   } catch (error) {
+    console.error('Browser runtime errors:', errors);
     await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }).catch(() => {});
     throw error;
   } finally {

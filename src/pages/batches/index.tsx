@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 
 import AppNav from '@/components/AppNav';
+import LabIcon from '@/components/LabIcon';
 import { FRUIT_LABELS } from '@/lib/domain';
 
 interface BatchItem {
@@ -67,17 +68,26 @@ export default function Batches() {
   return (
     <>
       <AppNav />
-      <main className="mx-auto max-w-6xl space-y-6 p-6">
-        <h1 className="text-2xl font-bold">Quản lý lô hàng</h1>
-        <p>
-          Mỗi ảnh là một mẫu. Kết quả mẫu không đại diện tự động cho toàn bộ lô.
-        </p>
+      <main className="lab-screen space-y-6">
+        <div className="lab-page-heading animate-fade-in-up">
+          <div>
+            <span className="lab-eyebrow">BATCH INSPECTION</span>
+            <h1>Quản lý lô hàng</h1>
+            <p>
+              Mỗi ảnh là một mẫu. Kết quả mẫu không đại diện tự động cho toàn bộ
+              lô.
+            </p>
+          </div>
+          <span className="lab-tag">
+            <LabIcon name="batch" /> {items.length} lô gần nhất
+          </span>
+        </div>
         {error && (
           <p role="alert" className="text-red-700">
             {error}
           </p>
         )}
-        <details className="rounded border bg-white p-4">
+        <details className="lab-card animate-fade-in-up p-5">
           <summary className="cursor-pointer font-bold">Tạo lô hàng</summary>
           <form onSubmit={create} className="mt-4 grid gap-4 md:grid-cols-2">
             <label>
@@ -150,7 +160,7 @@ export default function Batches() {
               <textarea className="field" name="notes" maxLength={4000} />
             </label>
             <button
-              className="self-end rounded bg-blue-700 p-2 text-white"
+              className="lab-button lab-button-primary self-end"
               disabled={busy}
             >
               {busy ? 'Đang lưu…' : 'Tạo lô'}
@@ -180,8 +190,11 @@ export default function Batches() {
               <Link
                 key={item.id}
                 href={`/batches/${item.id}`}
-                className="rounded border bg-white p-4"
+                className="lab-card lab-batch-link animate-fade-in-up p-5"
               >
+                <span className="lab-stat-icon mb-4">
+                  <LabIcon name="batch" />
+                </span>
                 <h2 className="font-bold">
                   {item.code} — {item.name}
                 </h2>
