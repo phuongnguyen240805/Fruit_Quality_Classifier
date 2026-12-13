@@ -54,40 +54,23 @@ docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up --build -d
 
 Đợi lần đầu tải thư viện/build (có thể mất vài phút), rồi mở **http://localhost:3000/signup** để tạo tài khoản. Sau đó dùng luồng tạo lô và phân loại như trên.
 
-**Mặc định chỉ có táo, chuối, cam.** Muốn thử thêm xoài và thanh long, cài mô hình ở bước 3. Dữ liệu/tài khoản trên máy mới độc lập với máy của thành viên khác.
+**Mặc định đã có đủ năm loại:** táo, chuối, cam, xoài, thanh long. Dữ liệu/tài khoản trên máy mới độc lập với máy của thành viên khác.
 
 File `docker-compose.dev.yaml` chạy migration rồi bật `next dev`, tự cập nhật khi sửa `src/` và `public/`. Khi đổi thư viện, Prisma hoặc file cấu hình, chạy lại lệnh có `--build`.
 
-### 3. Bật thêm xoài và thanh long
+### 3. Mô hình năm loại đã có sẵn
 
-Trọng số năm loại **không nằm trong Git**, nên chỉ clone code chưa đủ. Có hai cách:
+Repo AI đã chứa `models/candidate-v1` gồm hai file trọng số, cấu hình nhãn và checksum. Clone hai repo rồi chạy bước 2 là có **táo, chuối, cam, xoài, thanh long**; không cần tải artifact, nhận model riêng hoặc cài Git LFS. Hai file trọng số tổng khoảng 19 MB.
 
-- **Nhanh nhất:** nhờ thành viên đã chạy được gửi nguyên thư mục `Fruit_Quality_Classifier_AI_API/models/candidate-v1`, rồi đặt đúng vị trí tương ứng trên máy mới. Thư mục phải có `candidate.json`, `fruit.keras`, `quality.keras` và hai file metrics.
-- **Từ artifact:** đăng nhập GitHub, tải artifact `five-fruit-exploratory-models-and-evidence` ở [run huấn luyện v1](https://github.com/phuongnguyen240805/Fruit_Quality_Classifier_AI_API/actions/runs/48957440377). Đổi tên file ZIP thành `five-fruit-candidates.zip`, đặt trong repo AI, rồi chạy các lệnh dưới. Nếu artifact đã hết hạn, nhờ bạn cùng nhóm gửi ZIP v1 gốc hoặc thư mục mô hình đã cài.
-
-Chỉ chạy đoạn này nếu dùng ZIP và chưa có `models/candidate-v1`:
-
-```powershell
-cd ../Fruit_Quality_Classifier_AI_API
-docker run --rm -v "${PWD}:/app" -w /app python:3.11-slim python -m training.install_candidate five-fruit-candidates.zip
-cd ../Fruit_Quality_Classifier
-```
-
-Installer kiểm tra checksum và không ghi đè mô hình cũ. Không commit ZIP hoặc trọng số vào Git. Sau khi có thư mục mô hình, bật đủ năm loại tại repo web:
-
-```powershell
-docker compose -f docker-compose.yaml -f docker-compose.dev.yaml -f docker-compose.candidate.yaml up --build -d
-```
-
-Mở **http://localhost:3000**, vào máy quét và kiểm tra danh sách hỗ trợ có xoài/thanh long. Đây vẫn là mô hình thử nghiệm; cần xác nhận từng mẫu trước khi chốt lô.
+Vào máy quét để xem danh sách loại API đang hỗ trợ. Mô hình vẫn là bản thử nghiệm, cần xác nhận từng mẫu trước khi chốt lô.
 
 ### 4. Những lần chạy sau
 
-Tại repo web, nếu đã bật năm loại:
+Tại repo web:
 
 ```powershell
 # Bật lại, giữ dữ liệu
-docker compose -f docker-compose.yaml -f docker-compose.dev.yaml -f docker-compose.candidate.yaml up -d
+docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up -d
 
 # Xem trạng thái và lỗi
 docker compose ps
@@ -97,7 +80,7 @@ docker compose logs --tail=50 web ai-backend
 docker compose stop
 ```
 
-Nếu chỉ dùng ba loại, bỏ `-f docker-compose.candidate.yaml`. Khi lấy cập nhật mới, chạy `git pull` trong **cả hai repo**, rồi chạy lại lệnh ở bước 2 hoặc 3 có `--build`. Không dùng `down -v` nếu muốn giữ tài khoản, lô và ảnh đã lưu.
+Khi lấy cập nhật mới, chạy `git pull` trong **cả hai repo**, rồi chạy lại lệnh ở bước 2 có `--build`. Không dùng `down -v` nếu muốn giữ tài khoản, lô và ảnh đã lưu.
 
 ### Nếu chưa chạy được
 
@@ -110,7 +93,7 @@ Nếu chỉ dùng ba loại, bỏ `-f docker-compose.candidate.yaml`. Khi lấy 
 ## Phạm vi
 
 Đồ án hai người: đăng nhập → tạo lô → quét mẫu → xác nhận/điều chỉnh → thống kê → chốt lô → CSV hoặc in/lưu PDF.
-Mục tiêu mô hình: táo, chuối, cam, xoài, thanh long. **Mô hình H5 hiện có chỉ hỗ trợ ba loại đầu và chưa được đánh giá lại.** Giao diện đọc phạm vi thực tế từ Flask; không bật xoài/thanh long bằng điểm gán sẵn.
+Mô hình mặc định: táo, chuối, cam, xoài, thanh long; trọng số v1 đã có trong repo AI. Mô hình H5 cũ ba loại vẫn được giữ làm tham chiếu. Giao diện đọc phạm vi thực tế từ Flask; không bật xoài/thanh long bằng điểm gán sẵn.
 
 - Người kiểm tra chỉ xem/sửa dữ liệu thuộc quyền sở hữu. Quản trị xem mọi lô.
 - Đăng ký tại `/signup` để tạo tài khoản người kiểm tra và đăng nhập ngay. Tài khoản quản trị được cấp bằng CLI riêng. Chưa có khôi phục mật khẩu hoặc xác minh email.
@@ -197,12 +180,6 @@ Nếu worker bị dừng đột ngột, xác nhận worker cũ đã ngừng rồ
 
 Mã nền dựa trên Next.js boilerplate; giữ nguyên thông tin bản quyền trong LICENSE.
 
-## Chạy demo năm loại
+## Mô hình được đóng gói sẵn
 
-Repo AI đã có mô hình ứng viên cho táo, chuối, cam, xoài và thanh long. Cài artifact đã xác minh theo `reports/exploratory-v1/README.md` trong repo AI, sau đó chạy tại repo web:
-
-```
-docker compose -f docker-compose.yaml -f docker-compose.candidate.yaml up --build -d
-```
-
-Override mount model chỉ đọc và chọn config ứng viên. Giao diện tự bật các loại API công bố; mỗi mẫu vẫn phải được người kiểm tra xác nhận. Kết quả validation còn hạn chế do ảnh gần trùng và khác biệt bối cảnh chụp, chưa thể coi là độ chính xác thực tế.
+Docker mặc định dùng `models/candidate-v1/candidate.json` trong repo AI, kiểm tra checksum khi nạp trọng số. Không cần override hay tải model riêng. `docker-compose.candidate.yaml` vẫn giữ tương thích với lệnh cũ. Xem báo cáo và hạn chế dữ liệu tại `reports/exploratory-v1/README.md` của repo AI; chưa có đánh giá độc lập theo quả vật lý.
