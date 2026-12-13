@@ -606,9 +606,7 @@ export default function BatchDetail() {
                         <p className="whitespace-pre-wrap">{scan.advice}</p>
                       )}
                       {batch.status === 'OPEN' && (
-                        <details
-                          open={scan.reviewRequired && !scan.reviews.length}
-                        >
+                        <details open={scan.reviewRequired}>
                           <summary className="no-print">
                             Xác nhận / điều chỉnh kết quả
                           </summary>
