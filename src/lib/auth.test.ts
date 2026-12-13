@@ -72,3 +72,70 @@ describe('Session and ownership controls', () => {
     });
   });
 });
+
+describe('Development loopback origins', () => {
+  const originalEnvironment = process.env.NODE_ENV;
+
+  beforeEach(() => {
+    Object.assign(process.env, {
+      NODE_ENV: 'development',
+      APP_ORIGIN: 'http://localhost:3310',
+    });
+  });
+
+  afterEach(() => {
+    Object.assign(process.env, { NODE_ENV: originalEnvironment });
+  });
+
+  it.each([
+    'http://localhost:3310',
+    'http://127.0.0.1:3310',
+    'http://[::1]:3310',
+  ])('accepts %s in dev on the configured loopback port', (origin) => {
+    expect(() => checkOrigin(request(origin, 'POST'))).not.toThrow();
+  });
+
+  it('also accepts localhost when dev is configured with 127.0.0.1', () => {
+    process.env.APP_ORIGIN = 'http://127.0.0.1:3310';
+    expect(() =>
+      checkOrigin(request('http://localhost:3310', 'POST'))
+    ).not.toThrow();
+  });
+
+  it.each([
+    undefined,
+    'null',
+    'bad-origin',
+    'http://127.0.0.1:3311',
+    'https://127.0.0.1:3310',
+    'http://localhost.attacker.test:3310',
+    'http://127.0.0.2:3310',
+    'http://localhost:3310/path',
+  ])('rejects unrelated origin %s even in dev', (origin) => {
+    expect(() => checkOrigin(request(origin, 'POST'))).toThrow(
+      'Nguồn yêu cầu không hợp lệ'
+    );
+  });
+
+  it('does not allow loopback aliases when the configured app is remote', () => {
+    process.env.APP_ORIGIN = 'http://app.example:3310';
+    expect(() =>
+      checkOrigin(request('http://localhost:3310', 'POST'))
+    ).toThrow();
+  });
+
+  it('keeps exact origin matching in production', () => {
+    Object.assign(process.env, { NODE_ENV: 'production' });
+    expect(() =>
+      checkOrigin(request('http://localhost:3310', 'POST'))
+    ).not.toThrow();
+    expect(() =>
+      checkOrigin(request('http://127.0.0.1:3310', 'POST'))
+    ).toThrow();
+    process.env.APP_ORIGIN = 'https://app.example';
+    expect(() =>
+      checkOrigin(request('https://app.example', 'POST'))
+    ).not.toThrow();
+    expect(() => checkOrigin(request('http://app.example', 'POST'))).toThrow();
+  });
+});

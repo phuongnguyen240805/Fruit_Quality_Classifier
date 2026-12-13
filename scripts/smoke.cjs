@@ -11,6 +11,7 @@ const database = process.env.SMOKE_DATABASE_URL;
 if (!database) throw new Error('Set SMOKE_DATABASE_URL to a dedicated test database');
 const db = new PrismaClient({ datasources: { db: { url: database } } });
 const origin = 'http://127.0.0.1:3210';
+const devAliases = process.env.SMOKE_DEV_ALIASES === '1';
 const suffix = crypto.randomUUID();
 const storage = path.resolve('.next', `smoke-images-${suffix}`);
 const password = crypto.randomBytes(20).toString('hex');
@@ -34,7 +35,7 @@ async function main() {
     return res.end(JSON.stringify({ success: true, best_fruit: 'apple', best_fruit_confidence: 80, fruit_predictions: { apple: 80, banana: 10, orange: 10 }, quality_status: 'fresh', quality_confidence: 90, quality_predictions: { fresh: 90, rotten: 10 }, original_image: png, heatmap_image: png, heatmap_target: 'fresh', supported_fruits: ['apple', 'banana', 'orange'], review_required: true, review_reasons: ['model_not_validated'], model_versions: { fruit: 'smoke', quality: 'smoke' } }));
   });
   await new Promise(resolve => inference.listen(3211, '127.0.0.1', resolve));
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', '3210'], { env: { ...process.env, DATABASE_URL: database, APP_ORIGIN: origin, FLASK_API_URL: 'http://127.0.0.1:3211', IMAGE_DIR: storage }, stdio: 'inherit' });
+  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', devAliases ? 'dev' : 'start', '-p', '3210'], { env: { ...process.env, DATABASE_URL: database, APP_ORIGIN: devAliases ? 'http://localhost:3210' : origin, FLASK_API_URL: 'http://127.0.0.1:3211', IMAGE_DIR: storage }, stdio: 'inherit' });
   let ready = false;
   for (let tries = 0; tries < 60; tries += 1) {
     try { if ((await call('/login')).ok) { ready = true; break; } } catch { /* server starting */ }

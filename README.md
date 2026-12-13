@@ -33,6 +33,8 @@ Yêu cầu Docker Desktop/Engine đang hoạt động. Trong repo ứng dụng:
 
 `APP_ORIGIN` phải khớp origin trình duyệt, dùng để kiểm tra các request ghi. Production cần HTTPS vì cookie phiên có Secure. Cấu hình mặc định chỉ bind web vào loopback, DB/Flask không public ra ngoài trong compose chung.
 
+Khi chạy `next dev`, nếu `APP_ORIGIN` là HTTP loopback, có thể mở bằng `localhost`, `127.0.0.1` hoặc `[::1]` trên cùng cổng. Khác cổng, khác giao thức hoặc origin bên ngoài vẫn bị từ chối. Production luôn so khớp chính xác `APP_ORIGIN`. Cookie được lưu riêng theo hostname; khi đổi giữa localhost và IP, cần đăng nhập lại.
+
 ## Tạo tài khoản
 
 Mở `/signup`, nhập họ tên, email và mật khẩu 12–200 ký tự, sau đó xác nhận mật khẩu. Email được chuẩn hóa và không được trùng. Đăng ký thành công tạo phiên đăng nhập 8 giờ và mở trang lô hàng; người dùng tự đăng ký luôn có role `INSPECTOR`. Đăng nhập/đăng ký có kiểm tra Origin và giới hạn số lần thử theo địa chỉ kết nối trong tiến trình demo hiện tại.

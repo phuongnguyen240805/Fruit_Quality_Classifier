@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import prisma from './prisma';
 
 const COOKIE = 'fruit_session';
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 export class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -28,8 +29,29 @@ export function checkOrigin(req: NextApiRequest) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method || '')) return;
   const configured = process.env.APP_ORIGIN;
   if (!configured) throw new HttpError(503, 'Chưa cấu hình APP_ORIGIN');
-  if (req.headers.origin !== new URL(configured).origin)
-    throw new HttpError(403, 'Nguồn yêu cầu không hợp lệ');
+  const expected = new URL(configured);
+  if (req.headers.origin === expected.origin) return;
+  // Next dev may be opened through either local loopback name on the same port.
+  if (
+    process.env.NODE_ENV === 'development' &&
+    typeof req.headers.origin === 'string'
+  ) {
+    try {
+      const actual = new URL(req.headers.origin);
+      if (
+        req.headers.origin === actual.origin &&
+        expected.protocol === 'http:' &&
+        actual.protocol === expected.protocol &&
+        actual.port === expected.port &&
+        LOOPBACK_HOSTS.includes(expected.hostname) &&
+        LOOPBACK_HOSTS.includes(actual.hostname)
+      )
+        return;
+    } catch {
+      /* A missing or malformed origin is rejected below. */
+    }
+  }
+  throw new HttpError(403, 'Nguồn yêu cầu không hợp lệ');
 }
 export async function requireUser(req: NextApiRequest, res: NextApiResponse) {
   checkOrigin(req);
