@@ -6,7 +6,7 @@
 2. Mở PowerShell trong thư mục `Fruit_Quality_Classifier`, chạy:
 
 ```powershell
-docker compose -p fruit-quality-qa --env-file .env.qa.local -f docker-compose.yaml -f tmp/qa/compose.yaml -f tmp/qa/ui-preview.yaml up -d --no-build
+docker compose -p fruit-quality-qa --env-file .env --env-file .env.qa.local -f docker-compose.yaml -f tmp/qa/compose.yaml -f tmp/qa/ui-preview.yaml up -d --no-build
 ```
 
 3. Mở **http://localhost:3310** → **Tạo tài khoản** hoặc **Đăng nhập**. Mật khẩu đăng ký cần 12–200 ký tự.
@@ -183,8 +183,9 @@ Mã nền dựa trên Next.js boilerplate; giữ nguyên thông tin bản quyề
 ## Mô hình được đóng gói sẵn
 
 Docker mặc định dùng `models/candidate-v1/candidate.json` trong repo AI, kiểm tra checksum khi nạp trọng số. Không cần override hay tải model riêng. `docker-compose.candidate.yaml` vẫn giữ tương thích với lệnh cũ. Xem báo cáo và hạn chế dữ liệu tại `reports/exploratory-v1/README.md` của repo AI; chưa có đánh giá độc lập theo quả vật lý.
+
 ### Kết quả tự động và khuyến nghị Gemini
 
 Ảnh đúng loại lô, điểm loại ≥90% và chất lượng ≥80% được dùng tự động; các ảnh khác cần xem lại. Đây là ngưỡng vận hành, không phải độ chính xác đã kiểm chứng. Phiếu lô, dashboard và CSV phân biệt AI tự động với người xác nhận; chỉnh sửa thủ công luôn ưu tiên. Mẫu cũ vẫn giữ trạng thái đã lưu.
 
-Để bật khuyến nghị Gemini, thêm `GEMINI_API_KEY` và `GEMINI_MODEL` (ID model được tài khoản AI Studio hỗ trợ) vào `.env`, rồi chạy lại `docker compose up -d web`. Key chỉ ở server, không commit lên Git. Chỉ nhãn và điểm phân loại được gửi tới Gemini; ảnh, tên và email không được gửi. Nếu chưa cấu hình hoặc dịch vụ lỗi, giao diện ghi rõ khuyến nghị cơ bản và phân loại vẫn hoạt động. Khuyến nghị được lưu cùng kết quả, có trên phiếu lô/PDF.
+Để bật khuyến nghị Gemini, thêm `GEMINI_API_KEY` và `GEMINI_MODEL` (ID model được tài khoản AI Studio hỗ trợ) vào `.env`, rồi chạy lại `docker compose up -d web`. Key chỉ ở server, không commit lên Git. Chỉ nhãn và điểm phân loại được gửi tới Gemini; ảnh, tên và email không được gửi. Nếu chưa cấu hình hoặc dịch vụ lỗi, giao diện ghi rõ khuyến nghị cơ bản và phân loại vẫn hoạt động. Khuyến nghị được lưu cùng kết quả, có trên phiếu lô/PDF và được tạo lại khi người kiểm tra đổi nhãn. Với môi trường dev 3310 hiện tại, dùng lệnh ở đầu README để nạp cả `.env` và `.env.qa.local`.
