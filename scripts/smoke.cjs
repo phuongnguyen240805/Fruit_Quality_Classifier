@@ -17,6 +17,8 @@ const password = crypto.randomBytes(20).toString('hex');
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAY0lEQVR4nO3PQQ3AIADAQEAXbxQjcCJ4XJb0FLRz3zP+bOmAVw1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oH69kAbamCWzwAAAAAElFTkSuQmCC';
 let server, inference;
 const users = [];
+const signupEmail = `signup-${suffix}@example.test`;
+const browserSignupEmail = `browser-signup-${suffix}@example.test`;
 async function call(route, options = {}, cookie) {
   const response = await fetch(origin + route, { ...options, headers: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}), ...options.headers } });
   return response;
@@ -40,6 +42,18 @@ async function main() {
   }
   assert(ready, 'Server did not start');
   assert.equal((await call('/api/batches')).status, 401);
+  const registration = { name: 'Người đăng ký thử', email: signupEmail, password, confirmPassword: password, role: 'ADMIN' };
+  const registrations = await Promise.all([1, 2].map(() => call('/api/auth/signup', { method: 'POST', ...json(registration) })));
+  assert.deepEqual(registrations.map(result => result.status).sort(), [201, 409]);
+  const signedUp = await db.user.findUniqueOrThrow({ where: { email: signupEmail } });
+  assert.equal(signedUp.role, 'INSPECTOR');
+  assert.notEqual(signedUp.passwordHash, password);
+  const registrationCookie = registrations.find(result => result.status === 201).headers.get('set-cookie').split(';')[0];
+  const newSession = await call('/api/auth/me', {}, registrationCookie);
+  assert.equal(newSession.status, 200);
+  assert.equal((await newSession.json()).user.role, 'INSPECTOR');
+  assert.equal((await call('/api/auth/login', { method: 'POST', ...json({ email: signupEmail.toUpperCase(), password }) })).status, 200);
+  console.log('PASS: registration, concurrent duplicate rejection, inspector role, automatic session');
   const cookies = [];
   for (const user of users) {
     const login = await call('/api/auth/login', { method: 'POST', ...json({ email: user.email, password }) });
@@ -50,6 +64,7 @@ async function main() {
   let response = await call('/api/batches', { method: 'POST', ...json({ code: `TEST-${suffix}`, name: 'Test batch', fruitType: 'apple', quantity: 10, unit: 'quả', receivedAt: '2026-12-12', rottenThreshold: 20 }) }, owner);
   assert.equal(response.status, 201); const batch = (await response.json()).data;
   assert.equal((await call(`/api/batches/${batch.id}`, {}, stranger)).status, 404);
+  assert.equal((await call(`/api/batches/${batch.id}`, {}, registrationCookie)).status, 404);
   response = await call(`/api/batches/${batch.id}`, { method: 'PATCH', ...json({ action: 'update', code: batch.code, name: 'Updated batch', fruitType: 'apple', quantity: 11, unit: 'quả', receivedAt: '2026-12-12', rottenThreshold: 20, notes: 'Updated metadata' }) }, owner);
   assert.equal(response.status, 200);
 
@@ -88,7 +103,7 @@ async function main() {
       files.push(file);
     }
     const browser = spawn(process.execPath, ['scripts/browser-smoke.cjs'], {
-      env: { ...process.env, QA_BASE_URL: origin, QA_EMAIL: users[0].email, QA_PASSWORD: password, QA_SAMPLES: JSON.stringify([{ fruit: 'apple', files }]) },
+      env: { ...process.env, QA_BASE_URL: origin, QA_EMAIL: users[0].email, QA_PASSWORD: password, QA_SIGNUP_EMAIL: browserSignupEmail, QA_SAMPLES: JSON.stringify([{ fruit: 'apple', files }]) },
       stdio: 'inherit',
     });
     const exitCode = await new Promise((resolve, reject) => { browser.on('error', reject); browser.on('exit', resolve); });
@@ -97,7 +112,8 @@ async function main() {
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   if (server) server.kill(); if (inference) inference.close();
-  const ids = users.map(user => user.id);
+  const registered = await db.user.findMany({ where: { email: { in: [signupEmail, browserSignupEmail] } } });
+  const ids = [...users, ...registered].map(user => user.id);
   if (ids.length) {
     await db.scanReview.deleteMany({ where: { reviewerId: { in: ids } } });
     await db.scanHistory.deleteMany({ where: { ownerId: { in: ids } } });

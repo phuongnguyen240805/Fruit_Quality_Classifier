@@ -1,15 +1,18 @@
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import LabIcon from '@/components/LabIcon';
+import AuthShell from '@/components/AuthShell';
 
 export default function Login() {
   const router = useRouter();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
@@ -32,60 +35,58 @@ export default function Login() {
     }
   }
   return (
-    <main className="lab-login">
-      <div className="lab-login-brand animate-fade-in-up">
-        <span className="lab-brand-mark">
-          <LabIcon name="flask" />
-        </span>
-        <strong>
-          Fruits Quality <span>AI</span>
-        </strong>
-        <p>CNN Quality Assessment System</p>
-      </div>
-      <div className="lab-card lab-panel animate-fade-in-up">
-        <span className="lab-eyebrow">INSPECTION WORKSPACE</span>
-        <h1 className="my-2 text-xl font-bold">Đăng nhập AgriScan</h1>
-        <p className="mb-6 text-xs text-slate-500">
-          Truy cập lô hàng và kết quả kiểm tra của bạn.
-        </p>
-        <form onSubmit={submit} className="space-y-4">
-          <label className="block">
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-              className="field"
-            />
-          </label>
-          <label className="block">
-            Mật khẩu
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={200}
-              className="field"
-            />
-          </label>
-          {error && (
-            <p role="alert" className="text-red-700">
-              {error}
-            </p>
-          )}
-          <button
+    <AuthShell
+      title="Đăng nhập AgriScan"
+      description="Truy cập lô hàng và kết quả kiểm tra của bạn."
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <label className="block">
+          Email
+          <input
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            maxLength={255}
             disabled={busy}
-            className="lab-button lab-button-primary w-full"
-          >
-            {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
-          </button>
-        </form>
-        <p className="lab-hint text-center">
-          Liên hệ quản trị để được cấp tài khoản.
-        </p>
-      </div>
-    </main>
+            className="field"
+          />
+        </label>
+        <label className="block">
+          Mật khẩu
+          <input
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+            disabled={busy}
+            maxLength={200}
+            className="field"
+          />
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(event) => setShowPassword(event.target.checked)}
+          />
+          Hiện mật khẩu
+        </label>
+        {error && (
+          <p role="alert" className="lab-error">
+            {error}
+          </p>
+        )}
+        <button
+          disabled={busy}
+          className="lab-button lab-button-primary w-full"
+        >
+          {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+        </button>
+      </form>
+      <p className="lab-hint text-center">
+        Chưa có tài khoản? <Link href="/signup">Tạo tài khoản</Link>
+      </p>
+    </AuthShell>
   );
 }
