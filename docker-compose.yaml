@@ -32,7 +32,7 @@ services:
   ai-backend:
     build: ../Fruit_Quality_Classifier_AI_API
     environment:
-      MODEL_CONFIG: /app/models/legacy.json
+      MODEL_CONFIG: /app/models/candidate-v1/candidate.json
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health', timeout=10)"]
       interval: 30s
