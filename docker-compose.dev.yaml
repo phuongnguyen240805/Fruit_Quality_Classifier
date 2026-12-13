@@ -1,0 +1,12 @@
+services:
+  web:
+    build:
+      context: .
+      target: builder
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: 'true'
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run dev"]
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public

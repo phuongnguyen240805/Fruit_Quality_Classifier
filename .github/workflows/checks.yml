@@ -24,6 +24,10 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Validate documented development setup
+        run: |
+          docker compose --env-file .env.example -f docker-compose.yaml -f docker-compose.dev.yaml config --quiet
+          docker compose --env-file .env.example -f docker-compose.yaml -f docker-compose.dev.yaml -f docker-compose.candidate.yaml config --quiet
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
