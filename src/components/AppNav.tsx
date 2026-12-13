@@ -70,7 +70,8 @@ export default function AppNav() {
               const response = await fetch('/api/auth/logout', {
                 method: 'POST',
               });
-              if (response.ok) await router.push('/login');
+              if (response.ok || response.status === 401)
+                await router.push('/login');
             }}
           >
             <LabIcon name="logout" />

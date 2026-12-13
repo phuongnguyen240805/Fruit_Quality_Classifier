@@ -60,6 +60,7 @@ export default function HistoryPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [filterQuality, setFilterQuality] = useState<
     'all' | 'fresh' | 'rotten'
@@ -75,14 +76,19 @@ export default function HistoryPage() {
   /* ── Fetch list ── */
   const fetchList = useCallback(async (p: number) => {
     setLoading(true);
+    setError('');
     try {
       const res = await fetch(`/api/history?page=${p}&limit=${PAGE_SIZE}`);
       const data = await res.json();
+      if (!res.ok || !data.success)
+        throw new Error(data.error || 'Không tải được lịch sử');
       if (data.success) {
         setItems(data.data);
         setTotal(data.total);
         setPage(data.page);
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không tải được lịch sử');
     } finally {
       setLoading(false);
     }
@@ -96,22 +102,39 @@ export default function HistoryPage() {
   const handleDelete = async (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!window.confirm(`Xoá bản ghi #${id}?`)) return;
-    await fetch(`/api/history?id=${id}`, { method: 'DELETE' });
-    if (detail?.id === id) {
-      setDetail(null);
-      setPanelOpen(false);
+    setError('');
+    try {
+      const res = await fetch(`/api/history?id=${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok || !data.success)
+        throw new Error(data.error || 'Không xóa được mẫu');
+      if (detail?.id === id) {
+        setDetail(null);
+        setPanelOpen(false);
+      }
+      await fetchList(page);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không xóa được mẫu');
     }
-    fetchList(page);
   };
 
   /* ── Open detail ── */
   const openDetail = async (id: number) => {
     setDetailLoading(true);
+    setError('');
+    setDetail(null);
     setPanelOpen(true);
     try {
       const res = await fetch(`/api/history/${id}`);
       const data = await res.json();
+      if (!res.ok || !data.success)
+        throw new Error(data.error || 'Không tải được chi tiết mẫu');
       if (data.success) setDetail(data.data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Không tải được chi tiết mẫu'
+      );
+      setPanelOpen(false);
     } finally {
       setDetailLoading(false);
     }
@@ -148,6 +171,11 @@ export default function HistoryPage() {
       <AppNav />
 
       <main className="mx-auto max-w-[1400px] px-6 py-8">
+        {error && (
+          <p role="alert" className="lab-error">
+            {error}
+          </p>
+        )}
         {/* ── Page Title ── */}
         <div className="animate-fade-in-up mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">

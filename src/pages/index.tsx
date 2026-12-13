@@ -191,7 +191,7 @@ export default function Index() {
                 <select
                   className="field"
                   disabled={
-                    busy || items.some((item) => item.status === 'completed')
+                    busy || items.some((item) => item.status !== 'idle')
                   }
                   value={batchId}
                   onChange={(e) => setBatchId(e.target.value)}
