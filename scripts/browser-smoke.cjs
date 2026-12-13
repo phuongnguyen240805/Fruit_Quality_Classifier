@@ -6,7 +6,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 
 async function main() {
-  const credentials = process.env.QA_CREDENTIALS
+  let credentials = process.env.QA_CREDENTIALS
     ? JSON.parse(await fs.readFile(process.env.QA_CREDENTIALS, 'utf8'))
     : { email: process.env.QA_EMAIL, password: process.env.QA_PASSWORD };
   assert(credentials.email && credentials.password, 'Dedicated QA credentials required');
@@ -76,6 +76,15 @@ async function main() {
       await page.getByLabel('Mật khẩu', { exact: true }).fill('wrong-password-value');
       await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
       await page.getByRole('alert').filter({ hasText: 'Email hoặc mật khẩu không đúng' }).waitFor();
+      await page.getByRole('link', { name: 'Tạo tài khoản', exact: true }).click();
+      await page.getByLabel('Họ và tên', { exact: true }).fill('Tài khoản trùng');
+      await page.getByLabel('Email', { exact: true }).fill(process.env.QA_SIGNUP_EMAIL.toUpperCase());
+      await page.getByLabel('Mật khẩu', { exact: true }).fill(credentials.password);
+      await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(credentials.password);
+      await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+      await page.getByRole('alert').filter({ hasText: 'Email này đã được đăng ký' }).waitFor();
+      await page.getByRole('link', { name: 'Đăng nhập', exact: true }).click();
+      credentials = { ...credentials, email: process.env.QA_SIGNUP_EMAIL.toUpperCase() };
       console.log('PASS: signup UI, confirmation, password visibility, automatic login, isolation, logout, invalid login');
     }
     await page.screenshot({ path: path.join(output, 'login-desktop.png'), fullPage: true });
@@ -114,8 +123,17 @@ async function main() {
       const batchUrl = page.url();
       assert(await page.getByRole('button', { name: 'Chốt lô', exact: true }).isDisabled());
       await page.getByRole('link', { name: 'Thêm ảnh vào lô', exact: true }).click();
+      await page.locator('input[type=file]').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+      await page.getByRole('alert').filter({ hasText: 'Có ảnh không đúng định dạng' }).waitFor();
+      assert.equal(await page.locator('.lab-queue article').count(), 0);
       await page.locator('input[type=file]').setInputFiles(sample.files);
       await page.waitForFunction(count => document.querySelectorAll('.lab-queue article').length === count, sample.files.length);
+      // Exercise a recoverable API failure without altering the real inference service.
+      await page.route('**/api/predict', route => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'QA: AI tạm thời không sẵn sàng' }) }), { times: sample.files.length });
+      await page.getByRole('button', { name: 'Phân tích / thử lại ảnh lỗi', exact: true }).click();
+      await page.waitForFunction(count => document.querySelectorAll('.lab-queue-status.failed').length === count, sample.files.length);
+      assert(await page.getByLabel('Lô đang kiểm tra').isDisabled(), 'Failed attempts must stay associated with the selected batch');
+      await page.screenshot({ path: path.join(output, `${sample.fruit}-retry.png`), fullPage: true });
       await page.getByRole('button', { name: 'Phân tích / thử lại ảnh lỗi', exact: true }).click();
       await page.locator('.lab-optical-view .lab-scan-line').waitFor();
       assert.equal(await page.locator('.lab-optical-view .lab-scan-line').evaluate(el => getComputedStyle(el).animationName), 'scan-line');
@@ -188,6 +206,9 @@ async function main() {
     }
     await page.goto(origin + '/history');
     await page.getByRole('heading', { name: 'Nhật Ký Kiểm Định', exact: true }).waitFor();
+    await page.getByTitle('Xoá', { exact: true }).first().waitFor();
+    await page.getByTitle('Xoá', { exact: true }).first().click();
+    await page.getByRole('alert').filter({ hasText: /hoàn tất|xác nhận/i }).waitFor();
     await page.screenshot({ path: path.join(output, 'history-desktop.png'), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 }); await fit();
     await page.screenshot({ path: path.join(output, 'history-mobile.png'), fullPage: true });
