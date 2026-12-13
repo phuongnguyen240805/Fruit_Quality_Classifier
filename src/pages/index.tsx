@@ -23,6 +23,10 @@ interface Item {
     originalImage: string;
     heatmapImage: string;
     fruitPredictions?: Record<string, number>;
+    createdAt?: string;
+    reviewRequired: boolean;
+    reviewReasons?: string[];
+    advice?: string;
   };
 }
 export default function Index() {
@@ -167,12 +171,12 @@ export default function Index() {
             <span className="lab-eyebrow">AI INSPECTION WORKSPACE</span>
             <h1>Quét mẫu trái cây</h1>
             <p>
-              Chụp một loại trái cây chính trong mỗi ảnh. Dự đoán AI cần được
-              xác nhận trong lô.
+              Chụp một loại trái cây chính trong mỗi ảnh. AI tự động phân loại;
+              chỉ mẫu được cảnh báo mới cần xem lại.
             </p>
           </div>
           <span className="lab-tag">
-            <LabIcon name="check" /> Có người kiểm tra xác nhận
+            <LabIcon name="check" /> AI tự động · Có thể điều chỉnh
           </span>
         </div>
         {error && (
@@ -374,7 +378,7 @@ export default function Index() {
               </div>
               {batchId && (
                 <Link className="lab-review-link" href={`/batches/${batchId}`}>
-                  Xem lô và xác nhận kết quả →
+                  Xem kết quả trong lô →
                 </Link>
               )}
               <p className="lab-hint">
@@ -395,15 +399,20 @@ export default function Index() {
                 >
                   <div className="lab-panel-heading">
                     <h2 className="lab-panel-title">
-                      <LabIcon name="eye" /> Khung soi song song
+                      <LabIcon name="eye" /> Khung soi song song (Dual-view
+                      microscope)
                     </h2>
                     <span className="lab-tag">
-                      Mẫu {items.indexOf(active) + 1}
+                      {result?.createdAt
+                        ? `Scan-Time: ${new Date(
+                            result.createdAt
+                          ).toLocaleString('vi-VN')}`
+                        : `Mẫu ${items.indexOf(active) + 1}`}
                     </span>
                   </div>
                   <div className="lab-dual-view">
                     <figure>
-                      <figcaption>Mẫu gốc · Original view</figcaption>
+                      <figcaption>Mẫu gốc (Original optical view)</figcaption>
                       <div className="lab-optical-view">
                         <img
                           src={result?.originalImage || active.preview}
@@ -422,7 +431,9 @@ export default function Index() {
                       </div>
                     </figure>
                     <figure>
-                      <figcaption>Bản đồ nhiệt · CNN Grad-CAM</figcaption>
+                      <figcaption>
+                        Bản đồ nhiệt tích chập (CNN Grad-CAM)
+                      </figcaption>
                       <div className="lab-optical-view">
                         {result ? (
                           <>
@@ -458,6 +469,14 @@ export default function Index() {
                       </div>
                     </figure>
                   </div>
+                  {result && (
+                    <p className="lab-hint">
+                      Grad-CAM cho kết quả chất lượng{' '}
+                      {result.qualityStatus === 'fresh' ? 'tươi' : 'hỏng'}: xanh
+                      = đóng góp thấp, đỏ = đóng góp cao. Vùng nóng không phải
+                      vùng bệnh đã được xác định.
+                    </p>
+                  )}
                 </div>
                 {result && (
                   <div className="lab-card lab-panel animate-fade-in-up">
@@ -489,36 +508,45 @@ export default function Index() {
                           </span>
                         </div>
                         <strong className="lab-quality-badge">
-                          {result.qualityStatus === 'fresh'
-                            ? 'Tươi · Chờ xác nhận'
-                            : 'Hỏng · Chờ xác nhận'}
+                          {result.qualityStatus === 'fresh' ? 'Tươi' : 'Hỏng'}
+                          {' · '}
+                          {result.reviewRequired ? 'Cần xem lại' : 'AI tự động'}
                         </strong>
                       </div>
                       <div className="lab-classification">
                         <span className="lab-eyebrow">
-                          Phân loại chủng loại nông sản
+                          Loại quả được dự đoán
                         </span>
                         <h3>
                           {FRUIT_LABELS[result.fruitType]}{' '}
                           <small>{result.fruitConfidence.toFixed(1)}%</small>
                         </h3>
-                        <div className="lab-classification-bars">
-                          {Object.entries(
-                            result.fruitPredictions || {
-                              [result.fruitType]: result.fruitConfidence,
-                            }
-                          )
-                            .sort((a, b) => b[1] - a[1])
-                            .map(([fruit, score]) => (
-                              <div key={fruit}>
-                                <span>{FRUIT_LABELS[fruit] || fruit}</span>
-                                <div>
-                                  <span style={{ width: `${score}%` }} />
+                        <p className="lab-hint">
+                          Ảnh được xếp vào một nhãn:{' '}
+                          <strong>{FRUIT_LABELS[result.fruitType]}</strong>.
+                          Điểm các nhãn còn lại là mức so sánh của mô hình,
+                          không có nghĩa ảnh chứa những loại quả đó.
+                        </p>
+                        <details className="lab-score-details">
+                          <summary>Xem điểm so sánh giữa các nhãn</summary>
+                          <div className="lab-classification-bars">
+                            {Object.entries(
+                              result.fruitPredictions || {
+                                [result.fruitType]: result.fruitConfidence,
+                              }
+                            )
+                              .sort((a, b) => b[1] - a[1])
+                              .map(([fruit, score]) => (
+                                <div key={fruit}>
+                                  <span>{FRUIT_LABELS[fruit] || fruit}</span>
+                                  <div>
+                                    <span style={{ width: `${score}%` }} />
+                                  </div>
+                                  <strong>{score.toFixed(1)}%</strong>
                                 </div>
-                                <strong>{score.toFixed(1)}%</strong>
-                              </div>
-                            ))}
-                        </div>
+                              ))}
+                          </div>
+                        </details>
                       </div>
                     </div>
                     <p className="lab-hint">
@@ -527,13 +555,26 @@ export default function Index() {
                     </p>
                   </div>
                 )}
+                {result?.advice && (
+                  <div className="lab-card lab-panel animate-fade-in-up">
+                    <h2 className="lab-panel-title">
+                      <LabIcon name="flask" /> Khuyến nghị xử lý
+                    </h2>
+                    <p className="whitespace-pre-wrap">{result.advice}</p>
+                  </div>
+                )}
                 <div className="lab-review-notice">
                   <LabIcon name="check" />
                   <div>
-                    <h3>Xác nhận kết quả trong lô hàng</h3>
+                    <h3>
+                      {result?.reviewRequired
+                        ? 'Mẫu cần xem lại'
+                        : 'Kết quả AI được lưu vào lô'}
+                    </h3>
                     <p>
-                      Kết quả AI là dự đoán ban đầu. Người kiểm tra xác nhận
-                      hoặc điều chỉnh từng mẫu trước khi chốt lô.
+                      Mẫu đúng loại lô, điểm loại từ 90% và chất lượng từ 80%
+                      được dùng tự động. Mẫu điểm thấp hoặc lệch loại cần xem
+                      lại. Bạn luôn có thể điều chỉnh trong phiếu lô.
                     </p>
                     {batchId && (
                       <Link href={`/batches/${batchId}`}>

@@ -17,6 +17,7 @@ const storage = path.resolve('.next', `smoke-images-${suffix}`);
 const password = crypto.randomBytes(20).toString('hex');
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAY0lEQVR4nO3PQQ3AIADAQEAXbxQjcCJ4XJb0FLRz3zP+bOmAVw1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oH69kAbamCWzwAAAAAElFTkSuQmCC';
 let server, inference;
+let fruitScore = 80;
 const users = [];
 const signupEmail = `signup-${suffix}@example.test`;
 const browserSignupEmail = `browser-signup-${suffix}@example.test`;
@@ -32,7 +33,7 @@ async function main() {
     req.resume();
     res.setHeader('Content-Type', 'application/json');
     if (req.url === '/api/health') return res.end(JSON.stringify({ status: 'ok', models_loaded: true, supported_fruits: ['apple', 'banana', 'orange'], quality_supported_fruits: ['apple', 'banana', 'orange'], review_required: true, model_versions: { fruit: 'smoke', quality: 'smoke' } }));
-    return res.end(JSON.stringify({ success: true, best_fruit: 'apple', best_fruit_confidence: 80, fruit_predictions: { apple: 80, banana: 10, orange: 10 }, quality_status: 'fresh', quality_confidence: 90, quality_predictions: { fresh: 90, rotten: 10 }, original_image: png, heatmap_image: png, heatmap_target: 'fresh', supported_fruits: ['apple', 'banana', 'orange'], review_required: true, review_reasons: ['model_not_validated'], model_versions: { fruit: 'smoke', quality: 'smoke' } }));
+    return res.end(JSON.stringify({ success: true, best_fruit: 'apple', best_fruit_confidence: fruitScore, fruit_predictions: { apple: fruitScore, banana: (100 - fruitScore) / 2, orange: (100 - fruitScore) / 2 }, quality_status: 'fresh', quality_confidence: 90, quality_predictions: { fresh: 90, rotten: 10 }, original_image: png, heatmap_image: png, heatmap_target: 'fresh', supported_fruits: ['apple', 'banana', 'orange'], review_required: true, review_reasons: ['model_not_validated'], model_versions: { fruit: 'smoke', quality: 'smoke' } }));
   });
   await new Promise(resolve => inference.listen(3211, '127.0.0.1', resolve));
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next', devAliases ? 'dev' : 'start', '-p', '3210'], { env: { ...process.env, DATABASE_URL: database, APP_ORIGIN: devAliases ? 'http://localhost:3210' : origin, FLASK_API_URL: 'http://127.0.0.1:3211', IMAGE_DIR: storage }, stdio: 'inherit' });
@@ -94,6 +95,25 @@ async function main() {
   assert.equal((await call(`/api/history?id=${prediction.scanId}`, { method: 'DELETE' }, owner)).status, 409);
   response = await call(`/api/batches/${batch.id}?format=csv`, {}, owner); assert.equal(response.status, 200); assert((await response.text()).includes('Review correction'));
   console.log('PASS: login, ownership, upload, protected images, review, statistics, completion, CSV');
+  fruitScore = 95;
+  for (const fruitType of ['apple', 'orange']) {
+    response = await call('/api/batches', { method: 'POST', ...json({ code: `AUTO-${fruitType}-${suffix}`, name: 'Automatic AI batch', fruitType, quantity: 1, unit: 'quả', receivedAt: '2026-12-12', rottenThreshold: 20 }) }, owner);
+    assert.equal(response.status, 201);
+    const automaticBatch = (await response.json()).data;
+    const upload = new FormData(); upload.append('batch_id', String(automaticBatch.id)); upload.append('file', new Blob([Buffer.from(png.split(',')[1], 'base64')], { type: 'image/png' }), 'sample.png');
+    response = await call('/api/predict', { method: 'POST', body: upload }, owner);
+    assert.equal(response.status, 200);
+    const automatic = await response.json();
+    assert.equal(automatic.reviewRequired, fruitType !== 'apple');
+    assert(automatic.advice.includes('Gemini chưa cấu hình'));
+    response = await call(`/api/batches/${automaticBatch.id}`, {}, owner);
+    const summary = (await response.json()).stats;
+    assert.equal(summary.automatic, fruitType === 'apple' ? 1 : 0);
+    assert.equal(summary.pendingReview, fruitType === 'apple' ? 0 : 1);
+    assert.equal((await call(`/api/batches/${automaticBatch.id}`, { method: 'PATCH', ...json({ action: 'complete' }) }, owner)).status, fruitType === 'apple' ? 200 : 409);
+  }
+  fruitScore = 80;
+  console.log('PASS: automatic AI completion and mandatory review for wrong batch fruit');
   if (process.env.RUN_BROWSER_QA === '1') {
     const fixtureDir = path.join(storage, 'fixtures');
     await fs.mkdir(fixtureDir, { recursive: true });

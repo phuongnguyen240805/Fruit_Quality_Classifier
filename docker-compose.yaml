@@ -8,6 +8,8 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
       FLASK_API_URL: http://ai-backend:5000
       IMAGE_DIR: /app/storage/images
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
     volumes:
       - images:/app/storage/images
     depends_on:

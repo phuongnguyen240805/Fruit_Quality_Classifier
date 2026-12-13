@@ -9,6 +9,8 @@ import { positiveId } from '@/lib/domain';
 import { callFlaskPredict } from '@/lib/flaskClient';
 import { removeImage, storeImage } from '@/lib/images';
 import prisma from '@/lib/prisma';
+import { recommendations } from '@/lib/recommendations';
+import { scanDecision } from '@/lib/scanDecision';
 
 export const config = { api: { bodyParser: false } };
 export default async function handler(
@@ -97,8 +99,14 @@ export default async function handler(
     stored.push(original);
     const heatmap = await storeImage(result.heatmap_image);
     stored.push(heatmap);
-    const advice =
-      'Kết quả phân loại bằng hình ảnh cần được người kiểm tra xác nhận. Điểm mô hình không phải chứng nhận an toàn thực phẩm, chẩn đoán bệnh hoặc tiêu chuẩn xuất khẩu.';
+    const decision = scanDecision(result, reservation.batch.fruitType);
+    const advice = await recommendations({
+      fruitType: result.best_fruit,
+      qualityStatus: result.quality_status,
+      fruitConfidence: result.best_fruit_confidence,
+      qualityConfidence: result.quality_confidence,
+      reviewRequired: decision.reviewRequired,
+    });
     const record = await prisma.scanHistory.update({
       where: { id: scanId },
       data: {
@@ -112,7 +120,7 @@ export default async function handler(
         advice,
         fruitModelVersion: result.model_versions.fruit,
         qualityModelVersion: result.model_versions.quality,
-        reviewRequired: true,
+        reviewRequired: decision.reviewRequired,
       },
     });
     saved = true;
@@ -129,8 +137,8 @@ export default async function handler(
       heatmapImage: heatmap,
       createdAt: record.createdAt.toISOString(),
       advice,
-      reviewRequired: true,
-      reviewReasons: result.review_reasons,
+      reviewRequired: decision.reviewRequired,
+      reviewReasons: decision.reviewReasons,
       modelVersions: result.model_versions,
     });
   } catch (error) {

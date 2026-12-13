@@ -25,6 +25,7 @@ interface Report {
   rows: Row[];
   totals: {
     samples: number;
+    automatic: number;
     fresh: number;
     rotten: number;
     pending: number;
@@ -78,14 +79,14 @@ export default function DashboardPage() {
         <div className="lab-page-heading animate-fade-in-up">
           <div>
             <span className="lab-eyebrow">INSPECTION ANALYTICS</span>
-            <h1>Thống kê mẫu đã xác nhận</h1>
+            <h1>Thống kê kết quả phân loại</h1>
             <p>
               Lọc theo ngày tạo lô (giờ Việt Nam), tối đa 366 ngày. Loại quả
               trong bộ lọc là loại dự kiến của lô.
             </p>
           </div>
           <span className="lab-tag">
-            <LabIcon name="check" /> Dữ liệu đã xác nhận
+            <LabIcon name="check" /> AI tự động + người xác nhận
           </span>
         </div>
         <div className="lab-card flex flex-wrap items-end gap-4 p-5">
@@ -142,9 +143,10 @@ export default function DashboardPage() {
               {[
                 ['Lô trong kỳ', report.rows.length],
                 ['Mẫu đã tải', report.totals.samples],
-                ['Tươi xác nhận', report.totals.fresh],
-                ['Hỏng xác nhận', report.totals.rotten],
+                ['Tươi (AI + xác nhận)', report.totals.fresh],
+                ['Hỏng (AI + xác nhận)', report.totals.rotten],
                 ['Chờ xác nhận', report.totals.pending],
+                ['AI tự động', report.totals.automatic],
                 ['Ảnh không phù hợp', report.totals.unsuitable],
                 ['Đã sửa kết quả AI', report.totals.corrected],
                 ['Lô vượt ngưỡng', report.totals.alerts],
@@ -168,13 +170,13 @@ export default function DashboardPage() {
             <div className="lab-distribution-grid">
               <section className="lab-card lab-panel animate-fade-in-up">
                 <h2 className="lab-panel-title">
-                  <LabIcon name="chart" /> Tỷ lệ mẫu đã xác nhận
+                  <LabIcon name="chart" /> Tỷ lệ mẫu được sử dụng
                 </h2>
                 <div className="lab-donut">
                   <div
                     className="lab-donut-ring"
                     role="img"
-                    aria-label={`${report.totals.fresh} mẫu tươi, ${report.totals.rotten} mẫu hỏng đã xác nhận`}
+                    aria-label={`${report.totals.fresh} mẫu tươi, ${report.totals.rotten} mẫu hỏng`}
                     style={{
                       background:
                         report.totals.fresh + report.totals.rotten
@@ -205,7 +207,7 @@ export default function DashboardPage() {
               <section className="lab-card lab-panel animate-fade-in-up">
                 <h2 className="lab-panel-title">
                   <LabIcon name="chart" />
-                  Phân bố theo loại quả đã xác nhận
+                  Phân bố theo loại quả phân loại
                 </h2>
                 {Object.entries(report.byFruit).map(([key, count]) => (
                   <div key={key} className="mb-4">
@@ -240,7 +242,7 @@ export default function DashboardPage() {
                   </div>
                 ))}
                 {!Object.keys(report.byFruit).length && (
-                  <p>Chưa có mẫu phù hợp đã xác nhận.</p>
+                  <p>Chưa có mẫu phù hợp.</p>
                 )}
               </section>
             </div>
@@ -255,7 +257,7 @@ export default function DashboardPage() {
                     <th className="border p-2">Loại dự kiến</th>
                     <th className="border p-2">Mẫu</th>
                     <th className="border p-2">Tươi / hỏng</th>
-                    <th className="border p-2">Tỷ lệ hỏng xác nhận</th>
+                    <th className="border p-2">Tỷ lệ hỏng (AI + xác nhận)</th>
                     <th className="border p-2">Còn chờ</th>
                   </tr>
                 </thead>
@@ -288,9 +290,10 @@ export default function DashboardPage() {
               {!report.rows.length && <p>Không có lô trong khoảng đã chọn.</p>}
             </section>
             <p className="text-sm">
-              Các tỷ lệ chỉ mô tả mẫu phù hợp đã được xác nhận. So sánh cần xét
-              số mẫu, cách lấy mẫu và loại trái cây; không suy rộng thành kết
-              luận cho toàn bộ lô.
+              Các tỷ lệ gồm mẫu AI tự động và mẫu người dùng xác nhận; kết quả
+              người dùng ưu tiên khi điều chỉnh. So sánh cần xét số mẫu, cách
+              lấy mẫu và loại trái cây; không suy rộng thành kết luận cho toàn
+              bộ lô.
             </p>
           </>
         )}

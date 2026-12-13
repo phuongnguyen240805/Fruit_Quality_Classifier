@@ -151,6 +151,7 @@ async function main() {
       assert.equal(await page.locator('article').count(), sample.files.length);
       for (let n = 0; n < sample.files.length; n += 1) {
         const article = page.locator('article').nth(n);
+        await article.locator('details').evaluate(el => { el.open = true; });
         if (n === 2) await article.getByLabel('Ảnh không phù hợp', { exact: true }).check();
         else {
           await article.locator('select[name=fruitType]').selectOption(sample.fruit);

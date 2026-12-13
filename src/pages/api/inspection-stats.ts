@@ -46,6 +46,7 @@ export default async function handler(
             fruitType: true,
             qualityStatus: true,
             processStatus: true,
+            reviewRequired: true,
             reviews: {
               orderBy: { id: 'desc' },
               take: 1,
@@ -72,6 +73,7 @@ export default async function handler(
     }));
     const totals = {
       samples: 0,
+      automatic: 0,
       fresh: 0,
       rotten: 0,
       pending: 0,
@@ -82,6 +84,7 @@ export default async function handler(
     const byFruit: Record<string, { fresh: number; rotten: number }> = {};
     rows.forEach((row) => {
       totals.samples += row.stats.total;
+      totals.automatic += row.stats.automatic;
       totals.fresh += row.stats.fresh;
       totals.rotten += row.stats.rotten;
       totals.pending += row.stats.pendingReview;
@@ -92,7 +95,16 @@ export default async function handler(
     // Group by the reviewed fruit label, not the batch's expected crop.
     batches.forEach((batch) =>
       batch.scans.forEach((scan: (typeof batch.scans)[number]) => {
-        const review = scan.reviews[0];
+        if (scan.processStatus !== 'COMPLETED') return;
+        const review =
+          scan.reviews[0] ||
+          (scan.reviewRequired === false
+            ? {
+                fruitType: scan.fruitType,
+                qualityStatus: scan.qualityStatus,
+                unsuitable: false,
+              }
+            : null);
         if (!review || review.unsuitable || !review.fruitType) return;
         const count = byFruit[review.fruitType] || { fresh: 0, rotten: 0 };
         if (review.qualityStatus === 'fresh') count.fresh += 1;
