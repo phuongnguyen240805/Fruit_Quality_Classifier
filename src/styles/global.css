@@ -195,7 +195,7 @@ body {
 .lab-review-link:hover { background: #eff6ff; }
 .lab-dual-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .lab-dual-view figcaption { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; text-align: center; margin-bottom: 8px; }
-.lab-optical-view { position: relative; aspect-ratio: 1; border: 1px solid var(--lab-border); border-radius: 8px; overflow: hidden; background: #f8fafc; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 5px rgb(0 0 0 / 3%); }
+.lab-optical-view { position: relative; aspect-ratio: 1; border: 1px solid var(--lab-border); border-radius: 8px; overflow: hidden; background: white; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 5px rgb(0 0 0 / 3%); }
 .lab-optical-view > img { width: 100%; height: 100%; object-fit: contain; }
 .lab-focal-hud { position: absolute; inset: 16px; pointer-events: none; }
 .lab-focal-hud i { position: absolute; width: 16px; height: 16px; border-color: #10b981; border-style: solid; }
@@ -221,6 +221,8 @@ body {
 .lab-classification { padding: 16px; border: 1px solid #f1f5f9; border-radius: 12px; min-width: 0; }
 .lab-classification h3 { font-size: 20px; font-weight: 700; margin: 10px 0 16px; }
 .lab-classification h3 small { font: 12px var(--font-mono); color: #2563eb; }
+.lab-score-details { margin-top: 16px; font-size: 11px; color: #64748b; }
+.lab-score-details summary { cursor: pointer; color: #2563eb; font-weight: 600; }
 .lab-classification-bars > div { display: grid; grid-template-columns: 65px minmax(0, 1fr) 46px; align-items: center; gap: 8px; margin: 9px 0; font-size: 10px; }
 .lab-classification-bars > div > div { height: 6px; border-radius: 5px; overflow: hidden; background: #f1f5f9; }
 .lab-classification-bars > div > div > span { display: block; height: 100%; background: #3b82f6; border-radius: 5px; transition: width .7s; }

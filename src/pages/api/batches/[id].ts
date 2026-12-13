@@ -52,6 +52,7 @@ export default async function handler(
             'Thời gian',
             'Mô hình loại',
             'Mô hình chất lượng',
+            'Nguồn kết quả sử dụng',
           ],
           ...batch.scans.map((scan: (typeof batch.scans)[number]) => [
             batch.code,
@@ -66,6 +67,9 @@ export default async function handler(
             scan.reviews[0]?.createdAt.toISOString(),
             scan.fruitModelVersion,
             scan.qualityModelVersion,
+            scan.reviews.length
+              ? 'Người xác nhận'
+              : ['AI tự động', 'Cần xem lại'][Number(scan.reviewRequired)],
           ]),
         ];
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -121,7 +125,7 @@ export default async function handler(
         )
           throw new HttpError(
             409,
-            'Cần có mẫu hoàn thành, xác nhận mọi mẫu và xử lý các mẫu lỗi trước khi chốt lô'
+            'Cần có mẫu hoàn thành, xem lại các mẫu được cảnh báo và xử lý các mẫu lỗi trước khi chốt lô'
           );
         await tx.batch.update({
           where: { id },

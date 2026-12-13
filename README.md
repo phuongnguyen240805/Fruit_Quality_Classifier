@@ -6,11 +6,11 @@
 2. Mở PowerShell trong thư mục `Fruit_Quality_Classifier`, chạy:
 
 ```powershell
-docker compose -p fruit-quality-qa --env-file .env.qa.local -f docker-compose.yaml -f tmp/qa/compose.yaml -f tmp/qa/ui-preview.yaml up -d --no-build
+docker compose -p fruit-quality-qa --env-file .env --env-file .env.qa.local -f docker-compose.yaml -f tmp/qa/compose.yaml -f tmp/qa/ui-preview.yaml up -d --no-build
 ```
 
 3. Mở **http://localhost:3310** → **Tạo tài khoản** hoặc **Đăng nhập**. Mật khẩu đăng ký cần 12–200 ký tự.
-4. Sử dụng: **Tạo lô → chọn loại quả → thêm ảnh → phân tích → xác nhận từng mẫu → chốt lô → tải CSV hoặc lưu PDF**.
+4. Sử dụng: **Tạo lô → chọn loại quả → thêm ảnh → phân tích → xem lại mẫu được cảnh báo → chốt lô → tải CSV hoặc lưu PDF**.
 
 Để dừng, dùng cùng lệnh trên nhưng thay `up -d --no-build` bằng `stop`. Lệnh này giữ lại dữ liệu.
 
@@ -62,7 +62,7 @@ File `docker-compose.dev.yaml` chạy migration rồi bật `next dev`, tự c�
 
 Repo AI đã chứa `models/candidate-v1` gồm hai file trọng số, cấu hình nhãn và checksum. Clone hai repo rồi chạy bước 2 là có **táo, chuối, cam, xoài, thanh long**; không cần tải artifact, nhận model riêng hoặc cài Git LFS. Hai file trọng số tổng khoảng 19 MB.
 
-Vào máy quét để xem danh sách loại API đang hỗ trợ. Mô hình vẫn là bản thử nghiệm, cần xác nhận từng mẫu trước khi chốt lô.
+Vào máy quét để xem danh sách loại API đang hỗ trợ. Mô hình vẫn là bản thử nghiệm; mẫu đủ điểm và đúng loại lô được dùng tự động, mẫu được cảnh báo cần xem lại trước khi chốt lô.
 
 ### 4. Những lần chạy sau
 
@@ -97,9 +97,9 @@ Mô hình mặc định: táo, chuối, cam, xoài, thanh long; trọng số v1 
 
 - Người kiểm tra chỉ xem/sửa dữ liệu thuộc quyền sở hữu. Quản trị xem mọi lô.
 - Đăng ký tại `/signup` để tạo tài khoản người kiểm tra và đăng nhập ngay. Tài khoản quản trị được cấp bằng CLI riêng. Chưa có khôi phục mật khẩu hoặc xác minh email.
-- Một ảnh có một loại quả chính. Tỷ lệ hỏng chỉ tính trên mẫu phù hợp đã được xác nhận.
+- Một ảnh có một loại quả chính. Tỷ lệ hỏng tính trên mẫu AI tự động và mẫu phù hợp đã được xác nhận.
 - Giữ dự đoán AI gốc và các lần xác nhận; kết quả không phải chứng nhận an toàn thực phẩm hay chẩn đoán bệnh.
-- Lô đã chốt không nhận thêm ảnh hoặc sửa/xóa xác nhận. Mẫu lỗi/chưa xác nhận phải xử lý trước khi chốt.
+- Lô đã chốt không nhận thêm ảnh hoặc sửa/xóa xác nhận. Mẫu lỗi và mẫu được yêu cầu xem lại phải xử lý trước khi chốt.
 - PDF hiện được tạo bằng chức năng In/Lưu PDF của trình duyệt, không phải API sinh file PDF phía server.
 
 ## Chi tiết: cấu trúc repo và chạy bản build
@@ -183,3 +183,9 @@ Mã nền dựa trên Next.js boilerplate; giữ nguyên thông tin bản quyề
 ## Mô hình được đóng gói sẵn
 
 Docker mặc định dùng `models/candidate-v1/candidate.json` trong repo AI, kiểm tra checksum khi nạp trọng số. Không cần override hay tải model riêng. `docker-compose.candidate.yaml` vẫn giữ tương thích với lệnh cũ. Xem báo cáo và hạn chế dữ liệu tại `reports/exploratory-v1/README.md` của repo AI; chưa có đánh giá độc lập theo quả vật lý.
+
+### Kết quả tự động và khuyến nghị Gemini
+
+Ảnh đúng loại lô, điểm loại ≥90% và chất lượng ≥80% được dùng tự động; các ảnh khác cần xem lại. Đây là ngưỡng vận hành, không phải độ chính xác đã kiểm chứng. Phiếu lô, dashboard và CSV phân biệt AI tự động với người xác nhận; chỉnh sửa thủ công luôn ưu tiên. Mẫu cũ vẫn giữ trạng thái đã lưu.
+
+Để bật khuyến nghị Gemini, thêm `GEMINI_API_KEY` và `GEMINI_MODEL` (ID model được tài khoản AI Studio hỗ trợ) vào `.env`, rồi chạy lại `docker compose up -d web`. Key chỉ ở server, không commit lên Git. Chỉ nhãn và điểm phân loại được gửi tới Gemini; ảnh, tên và email không được gửi. Nếu chưa cấu hình hoặc dịch vụ lỗi, giao diện ghi rõ khuyến nghị cơ bản và phân loại vẫn hoạt động. Khuyến nghị được lưu cùng kết quả, có trên phiếu lô/PDF và được tạo lại khi người kiểm tra đổi nhãn. Với môi trường dev 3310 hiện tại, dùng lệnh ở đầu README để nạp cả `.env` và `.env.qa.local`.

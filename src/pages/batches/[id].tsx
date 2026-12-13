@@ -28,6 +28,8 @@ interface Scan {
   fruitModelVersion: string | null;
   qualityModelVersion: string | null;
   processStatus: string;
+  reviewRequired: boolean;
+  advice?: string | null;
   reviews: Review[];
 }
 interface Batch {
@@ -50,6 +52,7 @@ interface Stats {
   total: number;
   completed: number;
   reviewed: number;
+  automatic: number;
   pendingReview: number;
   unsuitable: number;
   failed: number;
@@ -409,9 +412,11 @@ export default function BatchDetail() {
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {[
                 ['Tổng mẫu', stats.total],
+                ['AI tự động', stats.automatic],
+                ['Người dùng xác nhận', stats.reviewed],
                 ['Chờ xác nhận', stats.pendingReview],
-                ['Tươi đã xác nhận', stats.fresh],
-                ['Hỏng đã xác nhận', stats.rotten],
+                ['Tươi (AI + xác nhận)', stats.fresh],
+                ['Hỏng (AI + xác nhận)', stats.rotten],
                 ['Không phù hợp', stats.unsuitable],
                 ['Đã điều chỉnh so với AI', stats.corrected],
                 ['Mẫu lỗi', stats.failed],
@@ -424,7 +429,7 @@ export default function BatchDetail() {
               ))}
             </div>
             <p>
-              Tỷ lệ hỏng trong mẫu phù hợp đã xác nhận:{' '}
+              Tỷ lệ hỏng trong mẫu phù hợp (AI + xác nhận):{' '}
               <strong>
                 {stats.rottenPct === null
                   ? 'Chưa có dữ liệu'
@@ -500,8 +505,8 @@ export default function BatchDetail() {
                 >
                   <option value="all">Tất cả</option>
                   <option value="pending">Chờ xác nhận</option>
-                  <option value="fresh">Tươi đã xác nhận</option>
-                  <option value="rotten">Hỏng đã xác nhận</option>
+                  <option value="fresh">Tươi (AI + xác nhận)</option>
+                  <option value="rotten">Hỏng (AI + xác nhận)</option>
                   <option value="failed">Lỗi</option>
                 </select>
               </label>
@@ -511,11 +516,15 @@ export default function BatchDetail() {
                 (scan) =>
                   filter === 'all' ||
                   (filter === 'pending'
-                    ? scan.processStatus === 'COMPLETED' && !scan.reviews.length
+                    ? scan.processStatus === 'COMPLETED' &&
+                      !scan.reviews.length &&
+                      scan.reviewRequired
                     : filter === 'failed'
                     ? scan.processStatus === 'FAILED'
                     : !scan.reviews[0]?.unsuitable &&
-                      scan.reviews[0]?.qualityStatus === filter)
+                      (scan.reviews[0]?.qualityStatus ||
+                        (!scan.reviewRequired ? scan.qualityStatus : null)) ===
+                        filter)
               )
               .map((scan) => (
                 <article
@@ -587,14 +596,26 @@ export default function BatchDetail() {
                           </p>
                         </div>
                       ) : (
-                        <p>Chưa được người kiểm tra xác nhận.</p>
+                        <p>
+                          {scan.reviewRequired
+                            ? 'Cần xem lại: điểm thấp hoặc lệch loại của lô.'
+                            : 'AI tự động · chưa điều chỉnh bởi người dùng.'}
+                        </p>
+                      )}
+                      {scan.advice && (
+                        <p className="whitespace-pre-wrap">{scan.advice}</p>
                       )}
                       {batch.status === 'OPEN' && (
-                        <ReviewForm
-                          key={`${scan.id}-${scan.reviews[0]?.id || 0}`}
-                          scan={scan}
-                          submit={review}
-                        />
+                        <details open={scan.reviewRequired}>
+                          <summary className="no-print">
+                            Xác nhận / điều chỉnh kết quả
+                          </summary>
+                          <ReviewForm
+                            key={`${scan.id}-${scan.reviews[0]?.id || 0}`}
+                            scan={scan}
+                            submit={review}
+                          />
+                        </details>
                       )}
                     </>
                   )}
