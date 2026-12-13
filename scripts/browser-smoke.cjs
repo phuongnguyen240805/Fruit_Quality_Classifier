@@ -43,6 +43,41 @@ async function main() {
   try {
     await page.goto(origin + '/batches');
     await page.waitForURL('**/login');
+    if (process.env.QA_SIGNUP_EMAIL) {
+      await page.getByRole('link', { name: 'Tạo tài khoản', exact: true }).click();
+      await page.getByRole('heading', { name: 'Tạo tài khoản AgriScan', exact: true }).waitFor();
+      await page.getByLabel('Họ và tên', { exact: true }).fill('Người kiểm tra mới');
+      await page.getByLabel('Email', { exact: true }).fill(process.env.QA_SIGNUP_EMAIL);
+      await page.getByLabel('Mật khẩu', { exact: true }).fill(credentials.password);
+      await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('mismatched-password');
+      await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+      await page.getByRole('alert').filter({ hasText: 'Mật khẩu xác nhận không khớp' }).waitFor();
+      await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(credentials.password);
+      await page.getByLabel('Hiện mật khẩu', { exact: true }).check();
+      assert.equal(await page.getByLabel('Mật khẩu', { exact: true }).getAttribute('type'), 'text');
+      await page.getByLabel('Hiện mật khẩu', { exact: true }).uncheck();
+      await page.screenshot({ path: path.join(output, 'signup-desktop.png'), fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 }); await fit();
+      await page.screenshot({ path: path.join(output, 'signup-mobile.png'), fullPage: true });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      const initialBatches = page.waitForResponse(response => response.url() === origin + '/api/batches' && response.request().method() === 'GET');
+      await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+      await page.waitForURL('**/batches');
+      const ownBatches = await initialBatches;
+      assert(ownBatches.ok());
+      assert.equal((await ownBatches.json()).data.length, 0, 'New account data must be isolated');
+      const actor = await page.evaluate(async () => (await (await fetch('/api/auth/me')).json()).user);
+      assert.equal(actor.role, 'INSPECTOR');
+      assert.equal(actor.email, process.env.QA_SIGNUP_EMAIL);
+      assert.equal(await page.locator('main a[href^="/batches/"]').count(), 0, 'New accounts must not see other users batches');
+      await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+      await page.waitForURL('**/login');
+      await page.getByLabel('Email', { exact: true }).fill(process.env.QA_SIGNUP_EMAIL);
+      await page.getByLabel('Mật khẩu', { exact: true }).fill('wrong-password-value');
+      await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+      await page.getByRole('alert').filter({ hasText: 'Email hoặc mật khẩu không đúng' }).waitFor();
+      console.log('PASS: signup UI, confirmation, password visibility, automatic login, isolation, logout, invalid login');
+    }
     await page.screenshot({ path: path.join(output, 'login-desktop.png'), fullPage: true });
     await page.getByLabel('Email', { exact: true }).fill(credentials.email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(credentials.password);

@@ -7,14 +7,16 @@ import { useEffect, useState } from 'react';
 import type { AIStatus } from '@/components/AIStatus';
 import { AIStatusContext } from '@/components/AIStatus';
 
+const PUBLIC_ROUTES = ['/login', '/signup'];
+
 export default function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const [verifiedPath, setVerifiedPath] = useState('');
   const ready =
-    router.pathname === '/login' || verifiedPath === router.pathname;
+    PUBLIC_ROUTES.includes(router.pathname) || verifiedPath === router.pathname;
   const [aiStatus, setAIStatus] = useState<AIStatus>('checking');
   useEffect(() => {
-    if (!ready || router.pathname === '/login') return undefined;
+    if (!ready || PUBLIC_ROUTES.includes(router.pathname)) return undefined;
     let current = true;
     const check = async () => {
       try {
@@ -37,7 +39,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   }, [ready, router.pathname]);
   useEffect(() => {
     let current = true;
-    if (router.pathname === '/login') {
+    if (PUBLIC_ROUTES.includes(router.pathname)) {
       return () => {
         current = false;
       };

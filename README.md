@@ -8,7 +8,7 @@ Nhánh triển khai: `codex/fruit-quality-expansion`.
 Mục tiêu mô hình: táo, chuối, cam, xoài, thanh long. **Mô hình H5 hiện có chỉ hỗ trợ ba loại đầu và chưa được đánh giá lại.** Giao diện đọc phạm vi thực tế từ Flask; không bật xoài/thanh long bằng điểm gán sẵn.
 
 - Người kiểm tra chỉ xem/sửa dữ liệu thuộc quyền sở hữu. Quản trị xem mọi lô.
-- Tài khoản được tạo bằng CLI quản trị, chưa có đăng ký công khai hoặc khôi phục mật khẩu.
+- Đăng ký tại `/signup` để tạo tài khoản người kiểm tra và đăng nhập ngay. Tài khoản quản trị được cấp bằng CLI riêng. Chưa có khôi phục mật khẩu hoặc xác minh email.
 - Một ảnh có một loại quả chính. Tỷ lệ hỏng chỉ tính trên mẫu phù hợp đã được xác nhận.
 - Giữ dự đoán AI gốc và các lần xác nhận; kết quả không phải chứng nhận an toàn thực phẩm hay chẩn đoán bệnh.
 - Lô đã chốt không nhận thêm ảnh hoặc sửa/xóa xác nhận. Mẫu lỗi/chưa xác nhận phải xử lý trước khi chốt.
@@ -34,6 +34,8 @@ Yêu cầu Docker Desktop/Engine đang hoạt động. Trong repo ứng dụng:
 `APP_ORIGIN` phải khớp origin trình duyệt, dùng để kiểm tra các request ghi. Production cần HTTPS vì cookie phiên có Secure. Cấu hình mặc định chỉ bind web vào loopback, DB/Flask không public ra ngoài trong compose chung.
 
 ## Tạo tài khoản
+
+Mở `/signup`, nhập họ tên, email và mật khẩu 12–200 ký tự, sau đó xác nhận mật khẩu. Email được chuẩn hóa và không được trùng. Đăng ký thành công tạo phiên đăng nhập 8 giờ và mở trang lô hàng; người dùng tự đăng ký luôn có role `INSPECTOR`. Đăng nhập/đăng ký có kiểm tra Origin và giới hạn số lần thử theo địa chỉ kết nối trong tiến trình demo hiện tại.
 
 Cấp tài khoản trên server bằng `scripts/create-user.cjs`. Mật khẩu lấy từ biến môi trường `NEW_USER_PASSWORD` (12–200 ký tự), không ghi vào Git.
 
